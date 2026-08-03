@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  :root{
+    --bg:#08080a; --bg-2:#0c0c0f; --bg-blur:rgba(8,8,10,.72);
+    --surf:#111114; --surf-2:#17171c; --surf-3:#1e1e24;
+    --line:rgba(255,255,255,.09); --line-2:rgba(255,255,255,.17);
+    --fg:#f5f4f2; --fg-2:#a5a4a0; --fg-3:#6d6c68;
+    --acc:#ff9c33; --acc-2:#ffbc70; --acc-ink:#150c02; --acc-soft:rgba(255,156,51,.13); --acc-glow:rgba(255,156,51,.34);
+    --ok:#54d98c; --ok-soft:rgba(84,217,140,.14);
+    --grid:rgba(255,255,255,.045);
+    --shadow:0 34px 70px -28px rgba(0,0,0,.85);
+    --shadow-sm:0 14px 30px -16px rgba(0,0,0,.7);
+    --pad:26px; --sec:96px; --gap:24px;
+    --hero:minmax(0,1fr) minmax(0,1.04fr);
+    --c2:minmax(0,.85fr) minmax(0,1fr);
+    --c3:repeat(3,1fr); --c4:repeat(4,1fr);
+    --demo:minmax(0,1fr) minmax(0,.92fr);
+    --sync:minmax(0,1fr) minmax(0,.78fr);
+    --auto:minmax(0,.9fr) minmax(0,1fr);
+    --foot:minmax(0,1.5fr) repeat(3,minmax(0,1fr));
+    --navshow:flex; --burger:none; --smshow:flex; --sticky:sticky;
+    --termh:446px; --dashh:392px; --revw:236px;
+    --heroh1:clamp(42px,4.6vw,66px);
+  }
+  html[data-theme="light"]{
+    --bg:#f6f4f0; --bg-2:#fffefc; --bg-blur:rgba(246,244,240,.78);
+    --surf:#ffffff; --surf-2:#f4f1ec; --surf-3:#eae6df;
+    --line:rgba(28,22,14,.11); --line-2:rgba(28,22,14,.2);
+    --fg:#18150f; --fg-2:#6a6459; --fg-3:#989286;
+    --acc:#c4620a; --acc-2:#e58412; --acc-ink:#fff8ef; --acc-soft:rgba(196,98,10,.1); --acc-glow:rgba(196,98,10,.22);
+    --ok:#1f9d55; --ok-soft:rgba(31,157,85,.12);
+    --grid:rgba(28,22,14,.055);
+    --shadow:0 30px 60px -28px rgba(74,60,36,.28);
+    --shadow-sm:0 12px 26px -14px rgba(74,60,36,.22);
+  }
+  @media (max-width:1120px){
+    :root{--c4:repeat(2,1fr); --sec:76px; --revw:220px}
+  }
+  @media (max-width:900px){
+    :root{
+      --pad:18px; --sec:64px; --gap:16px;
+      --hero:minmax(0,1fr); --c2:minmax(0,1fr); --c3:repeat(2,1fr);
+      --demo:minmax(0,1fr); --sync:minmax(0,1fr); --auto:minmax(0,1fr);
+      --foot:repeat(2,minmax(0,1fr));
+      --navshow:none; --burger:grid; --smshow:none; --sticky:static;
+      --termh:auto; --dashh:300px;
+      --heroh1:clamp(34px,8.4vw,48px);
+    }
+  }
+  @media (max-width:600px){
+    :root{--c3:minmax(0,1fr); --c4:minmax(0,1fr); --foot:minmax(0,1fr); --sec:52px; --revw:210px}
+  }
+  body{background:var(--bg);color:var(--fg);font-family:'IBM Plex Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased;text-wrap:pretty}
+  a{color:var(--acc);text-decoration:none;transition:color .18s ease}
+  a:hover{color:var(--acc-2)}
+  h1,h2,h3,h4{margin:0;font-family:'Space Grotesk',sans-serif;letter-spacing:-.028em;line-height:1.04}
+  p{margin:0}
+  button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
+  ::selection{background:var(--acc);color:var(--acc-ink)}
+  ::-webkit-scrollbar{width:11px;height:11px}
+  ::-webkit-scrollbar-track{background:var(--bg)}
+  ::-webkit-scrollbar-thumb{background:var(--surf-3);border-radius:9px;border:3px solid var(--bg)}
+  @keyframes gs-blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+  @keyframes gs-marquee{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
+  @keyframes gs-marquee-rev{from{transform:translate3d(-50%,0,0)}to{transform:translate3d(0,0,0)}}
+  @keyframes gs-pulse{0%{box-shadow:0 0 0 0 var(--acc-glow)}70%{box-shadow:0 0 0 11px rgba(255,156,51,0)}100%{box-shadow:0 0 0 0 rgba(255,156,51,0)}}
+  @keyframes gs-beat{0%,100%{transform:scaleY(.35);opacity:.5}50%{transform:scaleY(1);opacity:1}}
+  @keyframes gs-drift{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,-14px,0)}}
+  @keyframes gs-orb{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(28px,-22px,0) scale(1.09)}}
+  @keyframes gs-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  image-slot{--is-radius:0px}
+</style>
+<script src="./image-slot.js"></script>
+</helmet>
+
+<div id="top" style="background:var(--bg);color:var(--fg);min-height:100vh;overflow-x:clip;font-size:16px;line-height:1.55">
+
+  <header style="position:sticky;top:0;z-index:90;background:var(--bg-blur);backdrop-filter:blur(16px) saturate(140%);border-bottom:1px solid var(--line)">
+    <div style="max-width:1260px;margin:0 auto;padding:13px var(--pad);display:flex;align-items:center;gap:18px">
+      <a href="#top" style="display:flex;align-items:center;gap:11px;flex-shrink:0">
+        <span style="width:31px;height:31px;border-radius:9px;background:linear-gradient(148deg,var(--acc-2),var(--acc));display:grid;place-items:center;font-family:'Space Grotesk';font-weight:700;font-size:17px;color:var(--acc-ink);box-shadow:0 7px 18px -7px var(--acc-glow)">G</span>
+        <span style="font-family:'Space Grotesk';font-weight:700;font-size:15.5px;color:var(--fg)">G-SERVER</span>
+      </a>
+      <nav style="display:var(--navshow);align-items:center;gap:2px">
+        <a href="./templates.html" style="padding:7px 12px;border-radius:9px;font-size:14px;font-weight:500;color:var(--fg-2)" style-hover="background:var(--surf-2);color:var(--fg)">{{ t.navTemplates }}</a>
+        <a href="./pricing.html" style="padding:7px 12px;border-radius:9px;font-size:14px;font-weight:500;color:var(--fg-2)" style-hover="background:var(--surf-2);color:var(--fg)">{{ t.navPricing }}</a>
+        <a href="./docs.html" style="padding:7px 12px;border-radius:9px;font-size:14px;font-weight:500;color:var(--fg-2)" style-hover="background:var(--surf-2);color:var(--fg)">{{ t.navDocs }}</a>
+        <a href="#modules" style="padding:7px 12px;border-radius:9px;font-size:14px;font-weight:500;color:var(--fg-2)" style-hover="background:var(--surf-2);color:var(--fg)">{{ t.navModules }}</a>
+      </nav>
+      <div style="flex:1"></div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div style="display:flex;align-items:center;gap:1px;padding:3px;border:1px solid var(--line);border-radius:9px;background:var(--surf)">
+          <button onClick="{{ setRu }}" style="{{ langRuStyle }}">RU</button>
+          <button onClick="{{ setEn }}" style="{{ langEnStyle }}">EN</button>
+        </div>
+        <button onClick="{{ toggleTheme }}" title="{{ t.theme }}" style="width:33px;height:33px;border:1px solid var(--line);border-radius:9px;background:var(--surf);display:grid;place-items:center;color:var(--fg-2);flex-shrink:0;transition:all .18s ease" style-hover="color:var(--acc);border-color:var(--line-2)">
+          <sc-if value="{{ isDark }}" hint-placeholder-val="{{ true }}">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"></circle><path d="M12 2v2.4M12 19.6V22M2 12h2.4M19.6 12H22M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M19.1 4.9l-1.7 1.7M6.6 17.4l-1.7 1.7"></path></svg>
+          </sc-if>
+          <sc-if value="{{ isLight }}" hint-placeholder-val="{{ false }}">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20.5 14.8A8.6 8.6 0 1 1 9.2 3.5a6.9 6.9 0 0 0 11.3 11.3Z"></path></svg>
+          </sc-if>
+        </button>
+        <a href="./dashboard.html" style="display:var(--smshow);padding:8px 14px;border:1px solid var(--line);border-radius:10px;font-size:14px;font-weight:500;color:var(--fg);background:var(--surf);white-space:nowrap" style-hover="border-color:var(--line-2);background:var(--surf-2);color:var(--fg)">{{ t.login }}</a>
+        <a href="{{ inviteUrl }}" style="display:var(--smshow);padding:9px 17px;border-radius:10px;font-size:14px;font-weight:600;color:var(--acc-ink);background:linear-gradient(150deg,var(--acc-2),var(--acc));box-shadow:0 10px 24px -12px var(--acc-glow);white-space:nowrap;transition:transform .16s ease" style-hover="transform:translateY(-1px);color:var(--acc-ink)">{{ t.addBot }}</a>
+        <button onClick="{{ toggleMenu }}" style="display:var(--burger);width:38px;height:38px;border:1px solid var(--line);border-radius:10px;background:var(--surf);place-items:center;color:var(--fg);flex-shrink:0">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="{{ burgerPath }}"></path></svg>
+        </button>
+      </div>
+    </div>
+    <sc-if value="{{ menuOpen }}" hint-placeholder-val="{{ false }}">
+      <div style="border-top:1px solid var(--line);padding:12px var(--pad) 18px;display:flex;flex-direction:column;gap:4px;animation:gs-in .2s ease both">
+        <a href="./templates.html" onClick="{{ closeMenu }}" style="padding:12px 4px;font-size:16px;font-weight:500;color:var(--fg);border-bottom:1px solid var(--line)">{{ t.navTemplates }}</a>
+        <a href="./pricing.html" onClick="{{ closeMenu }}" style="padding:12px 4px;font-size:16px;font-weight:500;color:var(--fg);border-bottom:1px solid var(--line)">{{ t.navPricing }}</a>
+        <a href="./docs.html" onClick="{{ closeMenu }}" style="padding:12px 4px;font-size:16px;font-weight:500;color:var(--fg);border-bottom:1px solid var(--line)">{{ t.navDocs }}</a>
+        <a href="#modules" onClick="{{ closeMenu }}" style="padding:12px 4px;font-size:16px;font-weight:500;color:var(--fg);border-bottom:1px solid var(--line)">{{ t.navModules }}</a>
+        <a href="./dashboard.html" onClick="{{ closeMenu }}" style="padding:12px 4px;font-size:16px;font-weight:500;color:var(--fg);border-bottom:1px solid var(--line)">{{ t.login }}</a>
+        <a href="{{ inviteUrl }}" style="margin-top:10px;padding:15px;border-radius:12px;text-align:center;font-size:15.5px;font-weight:600;color:var(--acc-ink);background:linear-gradient(150deg,var(--acc-2),var(--acc))" style-hover="color:var(--acc-ink)">{{ t.addBot }}</a>
+      </div>
+    </sc-if>
+  </header>
+
+  <section style="position:relative;padding:clamp(40px,6vw,76px) var(--pad) clamp(52px,7vw,90px);overflow:hidden">
+    <div style="position:absolute;inset:0;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(120% 90% at 50% 0%,#000 30%,transparent 78%);-webkit-mask-image:radial-gradient(120% 90% at 50% 0%,#000 30%,transparent 78%);pointer-events:none"></div>
+    <div style="position:absolute;top:-190px;left:50%;width:900px;height:520px;margin-left:-450px;background:radial-gradient(50% 50% at 50% 50%,var(--acc-glow),transparent 72%);filter:blur(38px);opacity:.5;pointer-events:none;animation:gs-orb 17s ease-in-out infinite"></div>
+    <div style="position:relative;max-width:1260px;margin:0 auto;display:grid;grid-template-columns:var(--hero);gap:clamp(34px,4vw,60px);align-items:center">
+      <div>
+        <div style="display:inline-flex;align-items:center;gap:9px;padding:6px 13px 6px 8px;border:1px solid var(--line);border-radius:999px;background:var(--surf);font-size:12.5px;color:var(--fg-2);font-family:'JetBrains Mono'">
+          <span style="width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok);margin-left:5px;flex-shrink:0"></span>
+          {{ t.heroBadge }}
+        </div>
+        <h1 style="margin:22px 0 0;font-size:var(--heroh1);font-weight:700">
+          {{ t.heroH1a }}<br>
+          <span style="background:linear-gradient(97deg,var(--acc-2),var(--acc));-webkit-background-clip:text;background-clip:text;color:transparent">{{ t.heroH1b }}</span>
+        </h1>
+        <p style="margin:22px 0 0;font-size:clamp(16px,1.4vw,18.5px);color:var(--fg-2);max-width:530px">{{ t.heroSub }}</p>
+        <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:32px">
+          <a href="{{ inviteUrl }}" style="display:flex;align-items:center;gap:10px;padding:15px 24px;border-radius:13px;font-size:15.5px;font-weight:600;color:var(--acc-ink);background:linear-gradient(150deg,var(--acc-2),var(--acc));box-shadow:0 18px 38px -18px var(--acc-glow);transition:transform .16s ease" style-hover="transform:translateY(-2px);color:var(--acc-ink)">
+            {{ t.addBot }}
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M12.5 6l6 6-6 6"></path></svg>
+          </a>
+          <a href="./templates.html" style="display:flex;align-items:center;gap:9px;padding:15px 22px;border:1px solid var(--line-2);border-radius:13px;font-size:15.5px;font-weight:500;color:var(--fg);background:var(--surf)" style-hover="background:var(--surf-2);color:var(--fg)">{{ t.heroCta2 }}</a>
+        </div>
+        <div style="display:grid;grid-template-columns:var(--c3);gap:1px;margin-top:44px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden">
+          <sc-for list="{{ t.heroFacts }}" as="f" hint-placeholder-count="3">
+            <div style="padding:15px 16px;background:var(--surf)">
+              <div style="font-family:'Space Grotesk';font-weight:600;font-size:14.5px;color:var(--fg)">{{ f.title }}</div>
+              <div style="font-size:12.5px;color:var(--fg-3);margin-top:3px">{{ f.sub }}</div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+
+      <div style="position:relative">
+        <div style="position:relative;border:1px solid var(--line-2);border-radius:18px;background:var(--surf);box-shadow:var(--shadow);overflow:hidden">
+          <div style="display:flex;align-items:center;gap:11px;padding:12px 15px;border-bottom:1px solid var(--line);background:var(--surf-2)">
+            <div style="display:flex;gap:6px;flex-shrink:0">
+              <span style="width:10px;height:10px;border-radius:50%;background:var(--surf-3)"></span>
+              <span style="width:10px;height:10px;border-radius:50%;background:var(--surf-3)"></span>
+              <span style="width:10px;height:10px;border-radius:50%;background:var(--surf-3)"></span>
+            </div>
+            <div style="font-family:'JetBrains Mono';font-size:12px;color:var(--fg-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ t.termChan }}</div>
+            <div style="flex:1"></div>
+            <div style="display:flex;align-items:center;gap:6px;padding:4px 9px;border-radius:7px;background:var(--acc-soft);font-family:'JetBrains Mono';font-size:11px;color:var(--acc);flex-shrink:0">
+              <span style="width:6px;height:6px;border-radius:50%;background:var(--acc);animation:gs-pulse 2s ease-out infinite"></span>{{ termPhase }}
+            </div>
+          </div>
+          <div style="padding:17px 18px 10px;font-family:'JetBrains Mono';font-size:13px;line-height:1.7;min-height:var(--termh)">
+            <div style="display:flex;gap:9px;align-items:baseline">
+              <span style="color:var(--acc);font-weight:700">›</span>
+              <span style="color:var(--fg)">{{ typed }}</span>
+              <span style="color:var(--acc);animation:gs-blink 1.05s steps(1) infinite">▌</span>
+            </div>
+            <sc-for list="{{ treeVisible }}" as="ln" hint-placeholder-count="10">
+              <div style="display:flex;align-items:center;gap:8px;padding:1.5px 0;animation:gs-in .26s ease both">
+                <span style="flex-shrink:0;width:{{ ln.pad }}"></span>
+                <span style="font-size:10.5px;font-weight:700;color:{{ ln.symColor }};min-width:19px;flex-shrink:0">{{ ln.sym }}</span>
+                <span style="color:{{ ln.color }};font-size:{{ ln.size }};letter-spacing:{{ ln.track }};font-weight:{{ ln.weight }}">{{ ln.label }}</span>
+              </div>
+            </sc-for>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;padding:13px 16px;border-top:1px solid var(--line);background:var(--surf-2);flex-wrap:wrap">
+            <span style="display:flex;align-items:center;gap:7px;font-family:'JetBrains Mono';font-size:11.5px;color:var(--ok)">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M4 12.5l5.2 5.2L20 6.9"></path></svg>
+              {{ t.termApplied }}
+            </span>
+            <div style="flex:1"></div>
+            <button onClick="{{ replay }}" style="display:flex;align-items:center;gap:6px;padding:5px 10px;border:1px solid var(--line);border-radius:8px;font-family:'JetBrains Mono';font-size:11px;color:var(--fg-2);transition:all .16s ease" style-hover="color:var(--acc);border-color:var(--acc)">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.5 6.9M20 5v6h-6"></path></svg>
+              {{ t.termReplay }}
+            </button>
+          </div>
+        </div>
+        <div style="position:absolute;bottom:-22px;right:-6px;display:flex;align-items:center;gap:11px;padding:11px 15px;border:1px solid var(--line-2);border-radius:13px;background:var(--bg-2);box-shadow:var(--shadow-sm);animation:gs-drift 6.5s ease-in-out infinite">
+          <div style="display:flex;align-items:flex-end;gap:2.5px;height:19px;flex-shrink:0">
+            <span style="width:3px;height:100%;border-radius:2px;background:var(--acc);animation:gs-beat 1.1s ease-in-out infinite"></span>
+            <span style="width:3px;height:100%;border-radius:2px;background:var(--acc);animation:gs-beat 1.1s ease-in-out .18s infinite"></span>
+            <span style="width:3px;height:100%;border-radius:2px;background:var(--acc);animation:gs-beat 1.1s ease-in-out .36s infinite"></span>
+            <span style="width:3px;height:100%;border-radius:2px;background:var(--acc);animation:gs-beat 1.1s ease-in-out .54s infinite"></span>
+          </div>
+          <div>
+            <div style="font-family:'Space Grotesk';font-weight:600;font-size:13px">{{ t.workerActive }}</div>
+            <div style="font-family:'JetBrains Mono';font-size:10.5px;color:var(--fg-3)">heartbeat {{ hbAgo }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section style="border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--bg-2)">
+    <div style="max-width:1260px;margin:0 auto;display:grid;grid-template-columns:var(--c3)">
+      <div style="padding:26px var(--pad);border-right:1px solid var(--line);display:flex;align-items:baseline;gap:13px">
+        <span style="font-family:'Space Grotesk';font-weight:700;font-size:clamp(32px,3.4vw,44px);letter-spacing:-.04em;color:var(--fg)">{{ statServers }}</span>
+        <span style="font-size:14px;color:var(--fg-2)">{{ t.statServers }}</span>
+      </div>
+      <div style="padding:26px var(--pad);border-right:1px solid var(--line);display:flex;align-items:baseline;gap:13px">
+        <span style="font-family:'Space Grotesk';font-weight:700;font-size:clamp(32px,3.4vw,44px);letter-spacing:-.04em;color:var(--fg)">{{ statUsers }}</span>
+        <span style="font-size:14px;color:var(--fg-2)">{{ t.statUsers }}</span>
+      </div>
+      <div style="padding:26px var(--pad);display:flex;align-items:baseline;gap:13px">
+        <span style="font-family:'Space Grotesk';font-weight:700;font-size:clamp(32px,3.4vw,44px);letter-spacing:-.04em;color:var(--acc)">{{ statPremium }}</span>
+        <span style="font-size:14px;color:var(--fg-2)">{{ t.statPremium }}</span>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding:24px 0;overflow:hidden;border-bottom:1px solid var(--line)">
+    <div style="display:flex;width:max-content;gap:11px;animation:gs-marquee 46s linear infinite">
+      <sc-for list="{{ marqueeA }}" as="m" hint-placeholder-count="16">
+        <span style="padding:8px 15px;border:1px solid var(--line);border-radius:999px;background:var(--surf);font-size:13.5px;color:var(--fg-2);white-space:nowrap">{{ m }}</span>
+      </sc-for>
+    </div>
+    <div style="display:flex;width:max-content;gap:11px;margin-top:11px;animation:gs-marquee-rev 54s linear infinite">
+      <sc-for list="{{ marqueeB }}" as="m" hint-placeholder-count="16">
+        <span style="padding:8px 15px;border:1px solid var(--line);border-radius:999px;background:var(--surf);font-size:13.5px;color:var(--fg-2);white-space:nowrap">{{ m }}</span>
+      </sc-for>
+    </div>
+  </section>
+
+  <section style="max-width:1260px;margin:0 auto;padding:var(--sec) var(--pad) 0">
+    <div style="display:flex;align-items:center;gap:11px;font-family:'JetBrains Mono';font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc)">
+      <span style="width:26px;height:1px;background:var(--acc);flex-shrink:0"></span>{{ t.howKicker }}
+    </div>
+    <h2 style="margin:18px 0 0;font-size:clamp(26px,3.4vw,46px);max-width:660px">{{ t.howH2 }}</h2>
+    <p style="margin:16px 0 0;font-size:clamp(15px,1.3vw,17px);color:var(--fg-2);max-width:600px">{{ t.howSub }}</p>
+    <div style="display:grid;grid-template-columns:var(--c3);gap:1px;margin-top:40px;background:var(--line);border:1px solid var(--line);border-radius:18px;overflow:hidden">
+      <div style="padding:30px 26px 32px;background:var(--surf);transition:background .2s ease" style-hover="background:var(--surf-2)">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <span style="font-family:'JetBrains Mono';font-size:12px;color:var(--acc)">01</span>
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--fg-3)" stroke-width="1.7" stroke-linecap="round"><path d="M12 3v10.5M12 13.5l-4-4M12 13.5l4-4"></path><path d="M4 16v3.5a1.5 1.5 0 0 0 1.5 1.5h13a1.5 1.5 0 0 0 1.5-1.5V16"></path></svg>
+        </div>
+        <h3 style="margin:22px 0 0;font-size:clamp(18px,1.7vw,21px);font-weight:600">{{ t.how1t }}</h3>
+        <p style="margin:11px 0 0;font-size:15px;color:var(--fg-2)">{{ t.how1d }}</p>
+      </div>
+      <div style="padding:30px 26px 32px;background:var(--surf);transition:background .2s ease" style-hover="background:var(--surf-2)">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <span style="font-family:'JetBrains Mono';font-size:12px;color:var(--acc)">02</span>
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--fg-3)" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+        </div>
+        <h3 style="margin:22px 0 0;font-size:clamp(18px,1.7vw,21px);font-weight:600">{{ t.how2t }}</h3>
+        <p style="margin:11px 0 0;font-size:15px;color:var(--fg-2)">{{ t.how2d }}</p>
+      </div>
+      <div style="padding:30px 26px 32px;background:var(--surf);transition:background .2s ease" style-hover="background:var(--surf-2)">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <span style="font-family:'JetBrains Mono';font-size:12px;color:var(--acc)">03</span>
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--fg-3)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"></circle><path d="M8.2 12.3l2.6 2.6 5-5.2"></path></svg>
+        </div>
+        <h3 style="margin:22px 0 0;font-size:clamp(18px,1.7vw,21px);font-weight:600">{{ t.how3t }}</h3>
+        <p style="margin:11px 0 0;font-size:15px;color:var(--fg-2)">{{ t.how3d }}</p>
+      </div>
+    </div>
+  </section>
+
+  <section style="max-width:1260px;margin:0 auto;padding:var(--sec) var(--pad) 0">
+    <div style="display:flex;align-items:center;gap:11px;font-family:'JetBrains Mono';font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc)">
+      <span style="width:26px;height:1px;background:var(--acc);flex-shrink:0"></span>{{ t.videoKicker }}
+    </div>
+    <div style="display:grid;grid-template-columns:var(--c2);gap:clamp(24px,3vw,44px);align-items:end;margin-top:18px">
+      <h2 style="font-size:clamp(26px,3.1vw,42px);max-width:22ch">{{ t.videoH2 }}</h2>
+      <p style="font-size:clamp(15px,1.3vw,17px);color:var(--fg-2);max-width:56ch">{{ t.videoSub }}</p>
+    </div>
+    <div style="margin-top:32px;border:1px solid var(--line-2);border-radius:18px;background:var(--surf);box-shadow:var(--shadow);overflow:hidden">
+      <div style="position:relative;width:100%;aspect-ratio:16/9;background:var(--bg-2)">
+        <iframe src="https://www.youtube.com/embed/qseUj-up6rM?rel=0&amp;color=white" title="G-SERVER" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; picture-in-picture" allowfullscreen="true" style="position:absolute;inset:0;width:100%;height:100%;border:0;display:block"></iframe>
+      </div>
+    </div>
+  </section>
+
+  <section id="demo" style="max-width:1260px;margin:0 auto;padding:var(--sec) var(--pad) 0">
+    <div style="display:flex;align-items:center;gap:11px;font-family:'JetBrains Mono';font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc)">
+      <span style="width:26px;height:1px;background:var(--acc);flex-shrink:0"></span>{{ t.demoKicker }}
+    </div>
+    <h2 style="margin:18px 0 0;font-size:clamp(26px,3.4vw,46px);max-width:720px">{{ t.demoH2 }}</h2>
+    <p style="margin:16px 0 0;font-size:clamp(15px,1.3vw,17px);color:var(--fg-2);max-width:620px">{{ t.demoSub }}</p>
+
+    <div style="display:grid;grid-template-columns:var(--demo);gap:var(--gap);margin-top:36px;align-items:start">
+      <div style="border:1px solid var(--line);border-radius:18px;background:var(--surf);overflow:hidden">
+        <div style="display:flex;align-items:center;gap:10px;padding:15px 19px;border-bottom:1px solid var(--line);flex-wrap:wrap">
+          <span style="font-family:'Space Grotesk';font-weight:600;font-size:15px">{{ t.demoModules }}</span>
+          <span style="padding:3px 8px;border-radius:6px;background:var(--acc-soft);font-family:'JetBrains Mono';font-size:10.5px;color:var(--acc)">{{ enabledCount }}/12 {{ t.demoOn }}</span>
+          <div style="flex:1"></div>
+          <button onClick="{{ resetMods }}" style="font-family:'JetBrains Mono';font-size:11px;color:var(--fg-3)" style-hover="color:var(--acc)">{{ t.demoReset }}</button>
+        </div>
+        <div style="max-height:530px;overflow-y:auto">
+          <sc-for list="{{ modules }}" as="mod" hint-placeholder-count="8">
+            <button onClick="{{ mod.toggle }}" style="width:100%;display:flex;align-items:center;gap:14px;padding:13px 19px;border-bottom:1px solid var(--line);text-align:left;transition:background .16s ease" style-hover="background:var(--surf-2)">
+              <span style="width:38px;height:22px;border-radius:999px;flex-shrink:0;position:relative;background:{{ mod.trackBg }};transition:background .2s ease">
+                <span style="position:absolute;top:3px;left:{{ mod.knobLeft }};width:16px;height:16px;border-radius:50%;background:{{ mod.knobBg }};transition:left .2s cubic-bezier(.4,1.4,.5,1)"></span>
+              </span>
+              <span style="flex:1;min-width:0">
+                <span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                  <span style="font-family:'Space Grotesk';font-weight:600;font-size:14.5px;color:{{ mod.titleColor }}">{{ mod.name }}</span>
+                  <span style="padding:2px 7px;border-radius:5px;font-family:'JetBrains Mono';font-size:9.5px;background:{{ mod.tierBg }};color:{{ mod.tierColor }}">{{ mod.tier }}</span>
+                </span>
+                <span style="display:block;font-size:12.5px;color:var(--fg-3);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ mod.desc }}</span>
+              </span>
+            </button>
+          </sc-for>
+        </div>
+      </div>
+
+      <div style="position:var(--sticky);top:88px;border:1px solid var(--line-2);border-radius:18px;background:var(--bg-2);box-shadow:var(--shadow);overflow:hidden">
+        <div style="display:flex;align-items:center;gap:9px;padding:13px 17px;border-bottom:1px solid var(--line);background:var(--surf-2)">
+          <span style="width:23px;height:23px;border-radius:7px;background:var(--surf-3);display:grid;place-items:center;font-family:'Space Grotesk';font-weight:700;font-size:11px;color:var(--fg-2);flex-shrink:0">MC</span>
+          <span style="font-family:'Space Grotesk';font-weight:600;font-size:14px">Minecraft SMP</span>
+          <div style="flex:1"></div>
+          <span style="font-family:'JetBrains Mono';font-size:10.5px;color:var(--fg-3);white-space:nowrap">{{ channelCount }} {{ t.demoCh }} · {{ roleCount }} {{ t.demoRoles }}</span>
+        </div>
+        <div style="max-height:508px;overflow-y:auto;padding:12px 8px 16px">
+          <sc-for list="{{ discordGroups }}" as="grp" hint-placeholder-count="4">
+            <div style="margin-bottom:12px">
+              <div style="padding:5px 11px;font-family:'JetBrains Mono';font-size:10px;letter-spacing:.1em;color:var(--fg-3)">{{ grp.name }}</div>
+              <sc-for list="{{ grp.items }}" as="it" hint-placeholder-count="2">
+                <div style="display:flex;align-items:center;gap:8px;padding:6px 11px;border-radius:8px;transition:background .16s ease;animation:gs-in .24s ease both" style-hover="background:var(--surf-2)">
+                  <span style="font-family:'JetBrains Mono';font-size:11px;font-weight:700;color:var(--fg-3);min-width:17px;flex-shrink:0">{{ it.sym }}</span>
+                  <span style="font-size:13.5px;color:var(--fg-2)">{{ it.name }}</span>
+                  <div style="flex:1"></div>
+                  <sc-if value="{{ it.isNew }}" hint-placeholder-val="{{ false }}">
+                    <span style="font-family:'JetBrains Mono';font-size:9.5px;color:var(--acc)">{{ t.demoCreated }}</span>
+                  </sc-if>
+                </div>
+              </sc-for>
+            </div>
+          </sc-for>
+        </div>
+        <div style="padding:12px 17px;border-top:1px solid var(--line);background:var(--surf-2);display:flex;align-items:center;gap:9px">
+          <span style="width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 9px var(--ok);flex-shrink:0"></span>
+          <span style="font-family:'JetBrains Mono';font-size:11.5px;color:var(--fg-2)">{{ applyLine }}</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section style="max-width:1260px;margin:0 auto;padding:var(--sec) var(--pad) 0">
+    <div style="display:grid;grid-template-columns:var(--c2);gap:clamp(30px,4vw,56px);align-items:center">
+      <div>
+        <div style="display:flex;align-items:center;gap:11px;font-family:'JetBrains Mono';font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc)">
+          <span style="width:26px;height:1px;background:var(--acc);flex-shrink:0"></span>{{ t.waysKicker }}
+        </div>
+        <h2 style="margin:18px 0 0;font-size:clamp(26px,3.1vw,42px)">{{ t.waysH2 }}</h2>
+        <p style="margin:16px 0 0;font-size:clamp(15px,1.3vw,17px);color:var(--fg-2)">{{ t.waysSub }}</p>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-top:28px">
+          <sc-for list="{{ commands }}" as="c" hint-placeholder-count="4">
+            <button onClick="{{ c.copy }}" style="display:flex;align-items:center;gap:15px;padding:14px 17px;border:1px solid var(--line);border-radius:13px;background:var(--surf);text-align:left;transition:all .17s ease" style-hover="border-color:var(--acc);background:var(--surf-2)">
+              <span style="flex:1;min-width:0">
+                <span style="display:block;font-size:12.5px;color:var(--fg-3)">{{ c.label }}</span>
+                <span style="display:block;font-family:'JetBrains Mono';font-size:14.5px;font-weight:500;color:var(--fg);margin-top:4px"><span style="color:var(--acc)">{{ c.head }}</span> {{ c.tail }}</span>
+              </span>
+              <span style="font-family:'JetBrains Mono';font-size:10.5px;color:{{ c.hintColor }};white-space:nowrap">{{ c.hint }}</span>
+            </button>
+          </sc-for>
+        </div>
+      </div>
+      <div style="position:relative">
+        <div style="position:absolute;inset:-22px;background:radial-gradient(60% 60% at 60% 40%,var(--acc-glow),transparent 70%);filter:blur(30px);opacity:.4;pointer-events:none"></div>
+        <div style="position:relative;border:1px solid var(--line-2);border-radius:18px;background:var(--surf);box-shadow:var(--shadow);overflow:hidden">
+          <div style="display:flex;align-items:center;gap:9px;padding:11px 15px;border-bottom:1px solid var(--line);background:var(--surf-2);font-family:'JetBrains Mono';font-size:11.5px;color:var(--fg-3)">
+            <span style="width:7px;height:7px;border-radius:50%;background:var(--acc);flex-shrink:0"></span>gserver.online/dashboard
+          </div>
+          <div style="position:relative;height:var(--dashh)">
+            <image-slot id="a-dash-main" src="images/dashboard.webp" shape="rect" fit="cover" placeholder="{{ t.dashSlot }}"></image-slot>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="modules" style="max-width:1260px;margin:0 auto;padding:var(--sec) var(--pad) 0">
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:32px;flex-wrap:wrap">
+      <div>
+        <div style="display:flex;align-items:center;gap:11px;font-family:'JetBrains Mono';font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc)">
+          <span style="width:26px;height:1px;background:var(--acc);flex-shrink:0"></span>{{ t.modKicker }}
+        </div>
+        <h2 style="margin:18px 0 0;font-size:clamp(26px,3.1vw,42px);max-width:620px">{{ t.modH2 }}</h2>
+      </div>
+      <p style="font-size:16px;color:var(--fg-2);max-width:420px">{{ t.modSub }}</p>
+    </div>
+    <div style="display:grid;grid-template-columns:var(--c4);gap:1px;margin-top:36px;background:var(--line);border:1px solid var(--line);border-radius:18px;overflow:hidden">
+      <sc-for list="{{ modules }}" as="mod" hint-placeholder-count="12">
+        <div style="padding:22px 20px 24px;background:var(--surf);transition:background .2s ease" style-hover="background:var(--surf-2)">
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <span style="padding:2px 8px;border-radius:6px;font-family:'JetBrains Mono';font-size:9.5px;background:{{ mod.tierBg }};color:{{ mod.tierColor }}">{{ mod.tier }}</span>
+            <span style="width:7px;height:7px;border-radius:50%;background:{{ mod.dot }};flex-shrink:0"></span>
+          </div>
+          <h3 style="margin:19px 0 0;font-size:17px;font-weight:600">{{ mod.name }}</h3>
+          <p style="margin:9px 0 0;font-size:13.5px;color:var(--fg-2);line-height:1.5">{{ mod.desc }}</p>
+        </div>
+      </sc-for>
+    </div>
+    <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-top:20px;padding:18px 22px;border:1px dashed var(--line-2);border-radius:14px">
+      <div>
+        <div style="font-family:'JetBrains Mono';font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--fg-3)">{{ t.roadmapTitle }}</div>
+        <div style="font-size:13.5px;color:var(--fg-2);margin-top:5px">{{ t.roadmapNote }}</div>
+      </div>
+      <div style="flex:1"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <sc-for list="{{ t.roadmap }}" as="r" hint-placeholder-count="4">
+          <span style="padding:6px 12px;border:1px solid var(--line);border-radius:999px;font-size:12.5px;color:var(--fg-3)">{{ r }}</span>
+        </sc-for>
+      </div>
+    </div>
+  </section>
+
+  <section style="max-width:1260px;margin:0 auto;padding:var(--sec) var(--pad) 0">
+    <div style="border:1px solid var(--line);border-radius:22px;background:var(--bg-2);overflow:hidden">
+      <div style="display:grid;grid-template-columns:var(--auto)">
+        <div style="padding:clamp(28px,3.4vw,46px) clamp(22px,3vw,42px);border-bottom:1px solid var(--line)">
+          <div style="display:inline-flex;align-items:center;gap:8px;padding:5px 11px;border-radius:999px;background:var(--acc-soft);font-family:'JetBrains Mono';font-size:11px;color:var(--acc)">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" style="flex-shrink:0"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.3 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"></path></svg>
+            {{ t.arBadge }}
+          </div>
+          <h2 style="margin:20px 0 0;font-size:clamp(24px,2.7vw,38px)">{{ t.arH2 }}</h2>
+          <p style="margin:15px 0 0;font-size:clamp(15px,1.3vw,16.5px);color:var(--fg-2)">{{ t.arSub }}</p>
+          <div style="display:flex;flex-direction:column;gap:12px;margin-top:26px">
+            <sc-for list="{{ t.arFeatures }}" as="f" hint-placeholder-count="4">
+              <div style="display:flex;gap:11px;align-items:flex-start">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--acc)" stroke-width="2.6" stroke-linecap="round" style="flex-shrink:0;margin-top:3px"><path d="M4 12.5l5.2 5.2L20 6.9"></path></svg>
+                <span style="font-size:15px;color:var(--fg-2)">{{ f }}</span>
+              </div>
+            </sc-for>
+          </div>
+          <a href="./docs.html#autoresponder" style="display:inline-flex;align-items:center;gap:8px;margin-top:26px;font-size:15px;font-weight:500">{{ t.arGuide }}
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M12.5 6l6 6-6 6"></path></svg>
+          </a>
+        </div>
+        <div style="padding:clamp(20px,2.4vw,34px);background:var(--surf)">
+          <div style="border:1px solid var(--line);border-radius:15px;background:var(--bg-2);overflow:hidden">
+            <div style="display:flex;align-items:center;gap:10px;padding:14px 17px;border-bottom:1px solid var(--line);flex-wrap:wrap">
+              <div>
+                <div style="font-family:'Space Grotesk';font-weight:600;font-size:14.5px">{{ t.arGroup }}</div>
+                <div style="font-size:12px;color:var(--fg-3);margin-top:2px">{{ t.arGroupSub }}</div>
+              </div>
+              <div style="flex:1"></div>
+              <span style="display:flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:var(--ok-soft);font-family:'JetBrains Mono';font-size:10.5px;color:var(--ok)">
+                <span style="width:6px;height:6px;border-radius:50%;background:var(--ok);flex-shrink:0"></span>{{ t.arActive }}
+              </span>
+            </div>
+            <div style="padding:17px">
+              <div style="font-family:'JetBrains Mono';font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--fg-3)">{{ t.arPhrases }}</div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:11px">
+                <sc-for list="{{ phrases }}" as="p" hint-placeholder-count="3">
+                  <span style="display:flex;align-items:center;gap:8px;padding:6px 8px 6px 12px;border:1px solid var(--line-2);border-radius:999px;background:var(--surf-2);font-size:13px;animation:gs-in .2s ease both">
+                    {{ p.text }}
+                    <button onClick="{{ p.remove }}" style="width:16px;height:16px;border-radius:50%;display:grid;place-items:center;background:var(--surf-3);color:var(--fg-3);font-size:11px;line-height:1;flex-shrink:0" style-hover="background:var(--acc);color:var(--acc-ink)">×</button>
+                  </span>
+                </sc-for>
+                <button onClick="{{ addPhrase }}" style="padding:6px 13px;border:1px dashed var(--line-2);border-radius:999px;font-size:13px;color:var(--fg-3)" style-hover="border-color:var(--acc);color:var(--acc)">{{ t.arAdd }}</button>
+              </div>
+              <div style="font-family:'JetBrains Mono';font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--fg-3);margin-top:22px">{{ t.arAnswer }}</div>
+              <div style="margin-top:10px;padding:14px 15px;border:1px solid var(--line);border-radius:12px;background:var(--surf-2);font-size:14px;color:var(--fg-2);line-height:1.6">{{ t.arAnswerText }}</div>
+              <div style="display:flex;align-items:center;gap:14px;margin-top:18px;flex-wrap:wrap">
+                <span style="font-family:'JetBrains Mono';font-size:11px;color:var(--fg-3)">{{ t.arChannel }}</span>
+                <span style="font-family:'JetBrains Mono';font-size:11px;color:var(--fg-3)">{{ t.arCooldown }}</span>
+                <div style="flex:1"></div>
+                <span style="display:flex;align-items:center;gap:7px;font-family:'JetBrains Mono';font-size:11.5px;color:{{ savedColor }}">
+                  <span style="width:6px;height:6px;border-radius:50%;background:{{ savedColor }};flex-shrink:0"></span>{{ savedLabel }}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section style="max-width:1260px;margin:0 auto;padding:var(--sec) var(--pad) 0">
+    <div style="display:flex;align-items:center;gap:11px;font-family:'JetBrains Mono';font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc)">
+      <span style="width:26px;height:1px;background:var(--acc);flex-shrink:0"></span>{{ t.syncKicker }}
+    </div>
+    <h2 style="margin:18px 0 0;font-size:clamp(26px,3.1vw,44px);max-width:760px">{{ t.syncH2 }}</h2>
+    <p style="margin:16px 0 0;font-size:clamp(15px,1.3vw,17px);color:var(--fg-2);max-width:640px">{{ t.syncSub }}</p>
+
+    <div style="display:grid;grid-template-columns:var(--sync);gap:var(--gap);margin-top:36px">
+      <div style="border:1px solid var(--line);border-radius:18px;background:var(--surf);padding:clamp(20px,2.4vw,30px)">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <span style="font-family:'Space Grotesk';font-weight:600;font-size:15px">{{ t.syncPair }}</span>
+          <div style="flex:1"></div>
+          <span style="font-family:'JetBrains Mono';font-size:11px;color:var(--fg-3)">{{ t.syncAttempt }} {{ attempt }}/3 · req {{ reqId }}</span>
+        </div>
+        <div style="position:relative;margin-top:30px;padding-left:34px">
+          <div style="position:absolute;left:11px;top:6px;bottom:6px;width:2px;background:var(--line)"></div>
+          <div style="position:absolute;left:11px;top:6px;width:2px;background:linear-gradient(var(--acc),var(--acc-2));height:{{ pipeFill }};transition:height .55s cubic-bezier(.4,0,.2,1);box-shadow:0 0 12px var(--acc-glow)"></div>
+          <sc-for list="{{ pipeline }}" as="st" hint-placeholder-count="4">
+            <div style="position:relative;padding-bottom:24px">
+              <span style="position:absolute;left:-34px;top:1px;width:24px;height:24px;border-radius:50%;border:2px solid {{ st.ring }};background:{{ st.fill }};display:grid;place-items:center;transition:all .35s ease">
+                <span style="width:7px;height:7px;border-radius:50%;background:{{ st.dot }};transition:background .35s ease"></span>
+              </span>
+              <div style="font-family:'Space Grotesk';font-weight:600;font-size:15.5px;color:{{ st.titleColor }};transition:color .35s ease">{{ st.title }}</div>
+              <div style="font-size:13.5px;color:var(--fg-3);margin-top:4px">{{ st.sub }}</div>
+            </div>
+          </sc-for>
+        </div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:6px">
+          <a href="./docs.html#sync-health" style="padding:11px 17px;border:1px solid var(--line-2);border-radius:11px;font-size:14.5px;font-weight:500;color:var(--fg);background:var(--surf-2)" style-hover="border-color:var(--acc);color:var(--acc)">{{ t.syncLink1 }}</a>
+          <a href="./docs.html#operations-logs" style="padding:11px 17px;border:1px solid var(--line-2);border-radius:11px;font-size:14.5px;font-weight:500;color:var(--fg);background:var(--surf-2)" style-hover="border-color:var(--acc);color:var(--acc)">{{ t.syncLink2 }}</a>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div style="border:1px solid var(--line);border-radius:16px;background:var(--surf);padding:20px 22px">
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <span style="font-family:'JetBrains Mono';font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--fg-3)">{{ t.syncConn }}</span>
+            <span style="font-family:'JetBrains Mono';font-size:11px;color:var(--ok)">online</span>
+          </div>
+          <div style="display:flex;align-items:flex-end;gap:3px;height:44px;margin-top:16px">
+            <sc-for list="{{ beats }}" as="b" hint-placeholder-count="24">
+              <span style="flex:1;border-radius:2px;background:{{ b.color }};height:{{ b.h }};transition:height .4s ease,background .4s ease"></span>
+            </sc-for>
+          </div>
+          <div style="font-family:'JetBrains Mono';font-size:11.5px;color:var(--fg-2);margin-top:12px">{{ t.syncLastHb }}{{ hbAgo }}</div>
+        </div>
+        <div style="border:1px solid var(--line);border-radius:16px;background:var(--surf);padding:20px 22px">
+          <div style="font-family:'JetBrains Mono';font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--fg-3)">{{ t.syncQueue }}</div>
+          <div style="display:flex;align-items:baseline;gap:9px;margin-top:11px">
+            <span style="font-family:'Space Grotesk';font-weight:700;font-size:34px;letter-spacing:-.03em">{{ queueLen }}</span>
+            <span style="font-size:13.5px;color:var(--fg-2)">{{ t.syncWaiting }}</span>
+          </div>
+          <div style="height:6px;border-radius:999px;background:var(--surf-3);margin-top:14px;overflow:hidden">
+            <div style="height:100%;border-radius:999px;background:linear-gradient(90deg,var(--acc),var(--acc-2));width:{{ queueFill }};transition:width .5s ease"></div>
+          </div>
+        </div>
+        <div style="border:1px solid var(--line);border-radius:16px;background:var(--surf);padding:20px 22px;flex:1">
+          <div style="font-family:'JetBrains Mono';font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--fg-3)">{{ t.syncResult }}</div>
+          <div style="display:flex;align-items:center;gap:11px;margin-top:14px">
+            <span style="width:30px;height:30px;border-radius:9px;background:var(--ok-soft);display:grid;place-items:center;flex-shrink:0">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--ok)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5.2 5.2L20 6.9"></path></svg>
+            </span>
+            <div>
+              <div style="font-family:'Space Grotesk';font-weight:600;font-size:14.5px">{{ t.syncConfirmed }}</div>
+              <div style="font-size:12.5px;color:var(--fg-3);margin-top:2px">{{ t.syncJournal }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="templates" style="max-width:1260px;margin:0 auto;padding:var(--sec) var(--pad) 0">
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:26px;flex-wrap:wrap">
+      <div>
+        <div style="display:flex;align-items:center;gap:11px;font-family:'JetBrains Mono';font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc)">
+          <span style="width:26px;height:1px;background:var(--acc);flex-shrink:0"></span>{{ t.tplKicker }}
+        </div>
+        <h2 style="margin:18px 0 0;font-size:clamp(26px,3.1vw,44px);max-width:640px">{{ t.tplH2 }}</h2>
+      </div>
+      <div style="display:flex;gap:7px;flex-wrap:wrap">
+        <sc-for list="{{ cats }}" as="c" hint-placeholder-count="5">
+          <button onClick="{{ c.pick }}" style="display:flex;align-items:center;gap:6px;padding:9px 15px;border:1px solid {{ c.border }};border-radius:999px;font-size:13.5px;font-weight:500;background:{{ c.bg }};color:{{ c.color }};transition:all .17s ease">{{ c.label }}<span style="opacity:.55">{{ c.count }}</span></button>
+        </sc-for>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:var(--c4);gap:16px;margin-top:32px">
+      <sc-for list="{{ visibleTemplates }}" as="tp" hint-placeholder-count="8">
+        <div style="border:1px solid var(--line);border-radius:16px;background:var(--surf);overflow:hidden;transition:transform .2s ease,border-color .2s ease;animation:gs-in .28s ease both" style-hover="transform:translateY(-3px);border-color:var(--line-2)">
+          <div style="position:relative;height:118px;background:var(--surf-2)">
+            <image-slot id="{{ tp.slot }}" src="{{ tp.img }}" shape="rect" fit="cover" placeholder="{{ tp.name }}"></image-slot>
+          </div>
+          <div style="padding:15px 16px 17px">
+            <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
+              <span style="padding:2px 7px;border-radius:5px;background:var(--acc-soft);font-family:'JetBrains Mono';font-size:9.5px;color:var(--acc)">{{ tp.cat }}</span>
+              <span style="font-family:'JetBrains Mono';font-size:9.5px;color:var(--fg-3)">{{ tp.level }}</span>
+            </div>
+            <h3 style="margin:12px 0 0;font-size:16px;font-weight:600">{{ tp.name }}</h3>
+            <p style="margin:8px 0 0;font-size:13px;color:var(--fg-2);line-height:1.5">{{ tp.desc }}</p>
+            <div style="margin-top:14px;padding:7px 10px;border-radius:8px;background:var(--surf-2);font-family:'JetBrains Mono';font-size:11.5px;color:var(--fg-2)"><span style="color:var(--acc)">!setup</span> {{ tp.cmd }}</div>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+    <div style="display:flex;justify-content:center;margin-top:28px">
+      <a href="./templates.html" style="display:inline-flex;align-items:center;gap:9px;padding:14px 24px;border:1px solid var(--line-2);border-radius:13px;font-size:15px;font-weight:500;color:var(--fg);background:var(--surf);text-align:center" style-hover="border-color:var(--acc);color:var(--acc)">
+        {{ t.tplAll }}
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M5 12h13M12.5 6l6 6-6 6"></path></svg>
+      </a>
+    </div>
+  </section>
+
+  <section id="pricing" style="max-width:1260px;margin:0 auto;padding:var(--sec) var(--pad) 0">
+    <div style="text-align:center;max-width:620px;margin:0 auto">
+      <div style="font-family:'JetBrains Mono';font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc)">{{ t.prKicker }}</div>
+      <h2 style="margin:16px 0 0;font-size:clamp(26px,3.1vw,44px)">{{ t.prH2 }}</h2>
+      <p style="margin:15px 0 0;font-size:clamp(15px,1.3vw,17px);color:var(--fg-2)">{{ t.prSub }}</p>
+    </div>
+    <div style="display:grid;grid-template-columns:var(--c3);gap:16px;margin-top:40px;align-items:start">
+      <div style="border:1px solid var(--line);border-radius:18px;background:var(--surf);padding:30px 26px 32px">
+        <div style="font-family:'JetBrains Mono';font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--fg-3)">{{ t.prFreeLabel }}</div>
+        <div style="font-family:'Space Grotesk';font-weight:700;font-size:clamp(38px,4vw,46px);letter-spacing:-.04em;margin-top:14px">{{ t.prFreePrice }}</div>
+        <p style="margin:10px 0 0;font-size:14.5px;color:var(--fg-2)">{{ t.prFreeSub }}</p>
+        <div style="height:1px;background:var(--line);margin:22px 0"></div>
+        <div style="display:flex;flex-direction:column;gap:11px">
+          <sc-for list="{{ t.prFreeList }}" as="li" hint-placeholder-count="4">
+            <div style="display:flex;gap:10px;font-size:14.5px;color:var(--fg-2)"><span style="color:var(--acc);flex-shrink:0">·</span>{{ li }}</div>
+          </sc-for>
+        </div>
+        <a href="./dashboard.html" style="display:block;text-align:center;margin-top:24px;padding:13px;border:1px solid var(--line-2);border-radius:12px;font-size:15px;font-weight:500;color:var(--fg);background:var(--surf-2)" style-hover="border-color:var(--acc);color:var(--acc)">{{ t.prFreeCta }}</a>
+      </div>
+
+      <div style="position:relative;border:1px solid var(--acc);border-radius:18px;background:var(--bg-2);padding:30px 26px 32px;box-shadow:0 30px 60px -30px var(--acc-glow)">
+        <div style="position:absolute;top:0;left:22px;right:22px;height:1px;background:linear-gradient(90deg,transparent,var(--acc),transparent)"></div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <span style="font-family:'JetBrains Mono';font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--acc)">Premium</span>
+          <span style="padding:3px 9px;border-radius:999px;background:var(--acc);color:var(--acc-ink);font-family:'JetBrains Mono';font-size:9.5px;font-weight:700">{{ t.prBest }}</span>
+        </div>
+        <div style="display:flex;align-items:baseline;gap:8px;margin-top:14px">
+          <span style="font-family:'Space Grotesk';font-weight:700;font-size:clamp(38px,4vw,46px);letter-spacing:-.04em">30</span>
+          <span style="font-size:17px;color:var(--fg-2)">{{ t.prDays }}</span>
+        </div>
+        <p style="margin:10px 0 0;font-size:14.5px;color:var(--fg-2)">{{ t.prPremSub }}</p>
+        <div style="height:1px;background:var(--line);margin:22px 0"></div>
+        <div style="display:flex;flex-direction:column;gap:11px">
+          <sc-for list="{{ t.prPremList }}" as="li" hint-placeholder-count="4">
+            <div style="display:flex;gap:10px;font-size:14.5px;color:var(--fg-2)"><span style="color:var(--acc);flex-shrink:0">·</span>{{ li }}</div>
+          </sc-for>
+        </div>
+        <a href="https://funpay.com/lots/offer?id=71342705" style="display:block;text-align:center;margin-top:24px;padding:13px;border-radius:12px;font-size:15px;font-weight:600;color:var(--acc-ink);background:linear-gradient(150deg,var(--acc-2),var(--acc));box-shadow:0 14px 30px -14px var(--acc-glow);transition:transform .16s ease" style-hover="transform:translateY(-1px);color:var(--acc-ink)">{{ t.prPremCta }}</a>
+      </div>
+
+      <div style="border:1px solid var(--line);border-radius:18px;background:var(--surf);padding:30px 26px 32px">
+        <div style="font-family:'JetBrains Mono';font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--fg-3)">{{ t.prRefLabel }}</div>
+        <div style="display:flex;align-items:center;gap:12px;margin-top:14px">
+          <button onClick="{{ decRef }}" style="width:32px;height:32px;border:1px solid var(--line-2);border-radius:9px;color:var(--fg-2);font-size:17px;line-height:1;flex-shrink:0" style-hover="border-color:var(--acc);color:var(--acc)">−</button>
+          <div style="text-align:center;min-width:48px">
+            <div style="font-family:'Space Grotesk';font-weight:700;font-size:30px;letter-spacing:-.03em">{{ refCount }}</div>
+            <div style="font-size:11.5px;color:var(--fg-3)">{{ t.prRefServers }}</div>
+          </div>
+          <button onClick="{{ incRef }}" style="width:32px;height:32px;border:1px solid var(--line-2);border-radius:9px;color:var(--fg-2);font-size:17px;line-height:1;flex-shrink:0" style-hover="border-color:var(--acc);color:var(--acc)">+</button>
+          <div style="flex:1"></div>
+          <div style="text-align:right">
+            <div style="font-family:'Space Grotesk';font-weight:700;font-size:26px;color:var(--acc);letter-spacing:-.03em">+{{ refDays }}</div>
+            <div style="font-size:11.5px;color:var(--fg-3)">{{ t.prRefDays }}</div>
+          </div>
+        </div>
+        <div style="height:1px;background:var(--line);margin:22px 0"></div>
+        <div style="display:flex;flex-direction:column;gap:11px">
+          <sc-for list="{{ t.prRefList }}" as="li" hint-placeholder-count="3">
+            <div style="display:flex;gap:10px;font-size:14.5px;color:var(--fg-2)"><span style="color:var(--acc);flex-shrink:0">·</span>{{ li }}</div>
+          </sc-for>
+        </div>
+        <div style="margin-top:24px;padding:12px 14px;border-radius:12px;background:var(--surf-2);font-family:'JetBrains Mono';font-size:12.5px;color:var(--fg-2);overflow-x:auto">/referral use code:<span style="color:var(--acc)">GS-XXXXXX</span></div>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:center;margin-top:22px">
+      <a href="./pricing.html" style="font-size:14.5px;color:var(--fg-2)" style-hover="color:var(--acc)">{{ t.prCompare }}</a>
+    </div>
+  </section>
+
+  <section style="max-width:1260px;margin:0 auto;padding:var(--sec) var(--pad) 0">
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:22px;flex-wrap:wrap">
+      <div>
+        <div style="display:flex;align-items:center;gap:11px;font-family:'JetBrains Mono';font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc)">
+          <span style="width:26px;height:1px;background:var(--acc);flex-shrink:0"></span>{{ t.docsKicker }}
+        </div>
+        <h2 style="margin:18px 0 0;font-size:clamp(24px,2.8vw,38px)">{{ t.docsH2 }}</h2>
+      </div>
+      <a href="./docs.html" style="font-size:14.5px;font-weight:500">{{ t.docsAll }}</a>
+    </div>
+    <div style="display:grid;grid-template-columns:var(--c4);gap:14px;margin-top:30px">
+      <sc-for list="{{ docsCards }}" as="d" hint-placeholder-count="4">
+        <a href="{{ d.href }}" style="display:block;padding:24px 22px 26px;border:1px solid var(--line);border-radius:16px;background:var(--surf);transition:all .18s ease" style-hover="border-color:var(--acc);background:var(--surf-2)">
+          <div style="font-family:'JetBrains Mono';font-size:10.5px;color:var(--acc)">{{ d.n }}</div>
+          <h3 style="margin:16px 0 0;font-size:16.5px;font-weight:600;color:var(--fg)">{{ d.t }}</h3>
+          <p style="margin:9px 0 0;font-size:13.5px;color:var(--fg-2);line-height:1.5">{{ d.d }}</p>
+        </a>
+      </sc-for>
+    </div>
+  </section>
+
+  <sc-if value="{{ showReviews }}" hint-placeholder-val="{{ true }}">
+  <section style="margin-top:var(--sec);padding:44px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--bg-2);overflow:hidden">
+    <div style="max-width:1260px;margin:0 auto;padding:0 var(--pad);display:flex;align-items:center;gap:20px;flex-wrap:wrap">
+      <div>
+        <h2 style="font-size:clamp(22px,2.2vw,26px)">{{ t.revH2 }}</h2>
+        <p style="margin:8px 0 0;font-size:15px;color:var(--fg-2)">{{ t.revSub }}</p>
+      </div>
+      <div style="flex:1"></div>
+      <a href="https://funpay.com/users/16756744/" style="padding:11px 18px;border:1px solid var(--line-2);border-radius:11px;font-size:14.5px;font-weight:500;color:var(--fg);background:var(--surf)" style-hover="border-color:var(--acc);color:var(--acc)">{{ t.revBtn }}</a>
+    </div>
+    <div style="display:flex;width:max-content;gap:12px;margin-top:26px;animation:gs-marquee 68s linear infinite">
+      <sc-for list="{{ reviewsA }}" as="r" hint-placeholder-count="13">
+        <div style="width:var(--revw);padding:17px 19px;border:1px solid var(--line);border-radius:14px;background:var(--surf);display:flex;flex-direction:column">
+          <div style="display:flex;gap:2px;color:var(--acc)">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.3 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"></path></svg>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.3 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"></path></svg>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.3 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"></path></svg>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.3 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"></path></svg>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.3 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"></path></svg>
+          </div>
+          <p style="margin:12px 0 0;font-size:14px;color:var(--fg);line-height:1.5;flex:1">{{ r.text }}</p>
+          <div style="display:flex;align-items:center;gap:9px;margin-top:14px">
+            <span style="width:24px;height:24px;border-radius:50%;background:var(--surf-3);display:grid;place-items:center;font-size:11px;font-weight:600;color:var(--fg-2);flex-shrink:0">{{ r.initial }}</span>
+            <span style="min-width:0">
+              <span style="display:block;font-size:12.5px;color:var(--fg-2)">{{ r.author }}</span>
+              <span style="display:block;font-family:'JetBrains Mono';font-size:10px;color:var(--fg-3)">{{ r.info }}</span>
+            </span>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+  </section>
+  </sc-if>
+
+  <section style="max-width:860px;margin:0 auto;padding:var(--sec) var(--pad) 0">
+    <h2 style="font-size:clamp(24px,2.8vw,38px);text-align:center">{{ t.faqH2 }}</h2>
+    <div style="margin-top:32px;border:1px solid var(--line);border-radius:18px;background:var(--surf);overflow:hidden">
+      <sc-for list="{{ faq }}" as="f" hint-placeholder-count="7">
+        <div style="border-bottom:1px solid var(--line)">
+          <button onClick="{{ f.toggle }}" style="width:100%;display:flex;align-items:center;gap:14px;padding:18px 20px;text-align:left;transition:background .16s ease" style-hover="background:var(--surf-2)">
+            <span style="flex:1;font-family:'Space Grotesk';font-weight:600;font-size:clamp(15px,1.5vw,16.5px);color:{{ f.qColor }}">{{ f.q }}</span>
+            <span style="width:24px;height:24px;border-radius:7px;background:var(--surf-2);display:grid;place-items:center;color:var(--acc);font-size:15px;line-height:1;flex-shrink:0;transform:{{ f.rot }};transition:transform .25s ease">+</span>
+          </button>
+          <sc-if value="{{ f.open }}" hint-placeholder-val="{{ false }}">
+            <p style="padding:0 20px 20px;font-size:15px;color:var(--fg-2);line-height:1.65">{{ f.a }}</p>
+          </sc-if>
+        </div>
+      </sc-for>
+    </div>
+  </section>
+
+  <section style="max-width:1260px;margin:0 auto;padding:var(--sec) var(--pad) 0">
+    <div style="position:relative;border:1px solid var(--line-2);border-radius:24px;background:var(--bg-2);padding:clamp(38px,5vw,64px) clamp(20px,3vw,48px);overflow:hidden;text-align:center">
+      <div style="position:absolute;inset:0;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(80% 90% at 50% 110%,#000 20%,transparent 75%);-webkit-mask-image:radial-gradient(80% 90% at 50% 110%,#000 20%,transparent 75%)"></div>
+      <div style="position:absolute;bottom:-170px;left:50%;width:700px;height:340px;margin-left:-350px;background:radial-gradient(50% 50% at 50% 50%,var(--acc-glow),transparent 70%);filter:blur(34px);opacity:.55;pointer-events:none;animation:gs-orb 19s ease-in-out infinite"></div>
+      <div style="position:relative">
+        <h2 style="font-size:clamp(28px,3.6vw,50px);max-width:640px;margin:0 auto">{{ t.ctaH2 }}</h2>
+        <p style="margin:18px auto 0;font-size:clamp(15px,1.4vw,17.5px);color:var(--fg-2);max-width:520px">{{ t.ctaSub }}</p>
+        <div style="display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:30px">
+          <a href="{{ inviteUrl }}" style="display:flex;align-items:center;gap:10px;padding:16px 26px;border-radius:13px;font-size:16px;font-weight:600;color:var(--acc-ink);background:linear-gradient(150deg,var(--acc-2),var(--acc));box-shadow:0 20px 42px -18px var(--acc-glow);transition:transform .16s ease" style-hover="transform:translateY(-2px);color:var(--acc-ink)">
+            {{ t.addBot }}
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M5 12h13M12.5 6l6 6-6 6"></path></svg>
+          </a>
+          <a href="./docs.html" style="padding:16px 24px;border:1px solid var(--line-2);border-radius:13px;font-size:16px;font-weight:500;color:var(--fg);background:var(--surf)" style-hover="border-color:var(--acc);color:var(--acc)">{{ t.ctaDocs }}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer style="margin-top:var(--sec);border-top:1px solid var(--line);background:var(--bg-2)">
+    <div style="max-width:1260px;margin:0 auto;padding:44px var(--pad) 28px;display:grid;grid-template-columns:var(--foot);gap:32px">
+      <div>
+        <div style="display:flex;align-items:center;gap:11px">
+          <span style="width:29px;height:29px;border-radius:9px;background:linear-gradient(148deg,var(--acc-2),var(--acc));display:grid;place-items:center;font-family:'Space Grotesk';font-weight:700;font-size:16px;color:var(--acc-ink);flex-shrink:0">G</span>
+          <span style="font-family:'Space Grotesk';font-weight:700;font-size:15px">G-SERVER</span>
+        </div>
+        <p style="margin:16px 0 0;font-size:14px;color:var(--fg-2);max-width:290px">{{ t.ftTagline }}</p>
+      </div>
+      <div>
+        <div style="font-family:'JetBrains Mono';font-size:10.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--fg-3)">{{ t.ftProduct }}</div>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-top:16px">
+          <a href="./dashboard.html" style="font-size:14px;color:var(--fg-2)" style-hover="color:var(--acc)">{{ t.ftDashboard }}</a>
+          <a href="./docs.html" style="font-size:14px;color:var(--fg-2)" style-hover="color:var(--acc)">{{ t.navDocs }}</a>
+          <a href="{{ inviteUrl }}" style="font-size:14px;color:var(--fg-2)" style-hover="color:var(--acc)">{{ t.addBot }}</a>
+          <a href="./pricing.html" style="font-size:14px;color:var(--fg-2)" style-hover="color:var(--acc)">{{ t.navPricing }}</a>
+        </div>
+      </div>
+      <div>
+        <div style="font-family:'JetBrains Mono';font-size:10.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--fg-3)">{{ t.ftTemplates }}</div>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-top:16px">
+          <a href="./templates.html" style="font-size:14px;color:var(--fg-2)" style-hover="color:var(--acc)">{{ t.tplAll }}</a>
+          <a href="./templates.html" style="font-size:14px;color:var(--fg-2)" style-hover="color:var(--acc)">{{ t.ftGames }}</a>
+          <a href="./templates.html" style="font-size:14px;color:var(--fg-2)" style-hover="color:var(--acc)">{{ t.ftRoleplay }}</a>
+          <a href="./templates.html" style="font-size:14px;color:var(--fg-2)" style-hover="color:var(--acc)">{{ t.ftCommunity }}</a>
+        </div>
+      </div>
+      <div>
+        <div style="font-family:'JetBrains Mono';font-size:10.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--fg-3)">{{ t.ftLegal }}</div>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-top:16px">
+          <a href="https://gserver.online/tos" style="font-size:14px;color:var(--fg-2)" style-hover="color:var(--acc)">{{ t.ftTos }}</a>
+          <a href="https://gserver.online/privacy" style="font-size:14px;color:var(--fg-2)" style-hover="color:var(--acc)">{{ t.ftPrivacy }}</a>
+        </div>
+      </div>
+    </div>
+    <div style="max-width:1260px;margin:0 auto;padding:18px var(--pad) 30px;border-top:1px solid var(--line);display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+      <span style="font-size:13px;color:var(--fg-3)">{{ t.ftCopy }}</span>
+      <div style="flex:1"></div>
+      <span style="font-size:13px;color:var(--fg-3)">{{ t.ftNotAff }}</span>
+    </div>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:900},&quot;accent&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#ff9c33&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;options&quot;:[&quot;#ff9c33&quot;,&quot;#54d98c&quot;,&quot;#5b9dff&quot;,&quot;#e8e6e1&quot;],&quot;section&quot;:&quot;Тема&quot;},&quot;defaultTheme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;dark&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;options&quot;:[&quot;dark&quot;,&quot;light&quot;],&quot;section&quot;:&quot;Тема&quot;},&quot;defaultLang&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;ru&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;options&quot;:[&quot;ru&quot;,&quot;en&quot;],&quot;section&quot;:&quot;Тема&quot;},&quot;showReviews&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Секции&quot;}}">
+const RU = 0, EN = 1;
+
+const TREE = [
+  {sym:"◤", k:"srv", v:["MINECRAFT SMP","MINECRAFT SMP"]},
+  {sym:"▾", k:"cat", v:["ИНФОРМАЦИЯ","INFORMATION"]},
+  {sym:"#", k:"txt", d:1, v:["правила","rules"]},
+  {sym:"#", k:"txt", d:1, v:["новости-проекта","project-news"]},
+  {sym:"#", k:"txt", d:1, v:["ip-и-версия","ip-and-version"]},
+  {sym:"▾", k:"cat", v:["СООБЩЕСТВО","COMMUNITY"]},
+  {sym:"#", k:"txt", d:1, v:["общий-чат","general"]},
+  {sym:"#", k:"txt", d:1, v:["скриншоты","screenshots"]},
+  {sym:"#", k:"txt", d:1, v:["поиск-команды","looking-for-team"]},
+  {sym:"▾", k:"cat", v:["ТОРГОВЛЯ","TRADING"]},
+  {sym:"#", k:"txt", d:1, v:["торговая-площадь","market"]},
+  {sym:"#", k:"txt", d:1, v:["аукцион","auction"]},
+  {sym:"▾", k:"cat", v:["ПОДДЕРЖКА","SUPPORT"]},
+  {sym:"#", k:"txt", d:1, v:["создать-тикет","create-ticket"]},
+  {sym:"#", k:"txt", d:1, v:["баг-репорты","bug-reports"]},
+  {sym:"▾", k:"cat", v:["ГОЛОСОВЫЕ","VOICE"]},
+  {sym:"◍", k:"voc", d:1, v:["Создать комнату","Create room"]},
+  {sym:"◍", k:"voc", d:1, v:["Общая · 1","General · 1"]},
+  {sym:"◍", k:"voc", d:1, v:["Общая · 2","General · 2"]},
+  {sym:"@", k:"role", v:["Роли: Admin · Mod · Builder · Trader · Verified","Roles: Admin · Mod · Builder · Trader · Verified"]}
+];
+
+const MODULES = [
+  {tier:0, on:true,  n:["Автомодерация","Auto-moderation"], d:["Спам, капс, приглашения, ссылки, исключения и лестница наказаний.","Spam, caps, invites, links, exceptions and a punishment ladder."], ch:[["#модерация-логи","#mod-logs"]], rl:[["Muted","Muted"]]},
+  {tier:1, on:true,  n:["Тикеты","Tickets"], d:["Приватная поддержка с категориями, панелью и журналом обращений.","Private support with categories, a panel and a request log."], ch:[["#создать-тикет","#create-ticket"],["#журнал-тикетов","#ticket-log"]], rl:[["Support","Support"]]},
+  {tier:1, on:true,  n:["Приветствия и автороли","Welcome & autoroles"], d:["Сообщение при входе, канал приветствий и автоматическая выдача роли.","Join message, welcome channel and automatic role assignment."], ch:[["#приветствия","#welcome"]], rl:[["Участник","Member"]]},
+  {tier:1, on:true,  n:["Верификация","Verification"], d:["Безопасный шлюз доступа с ролью участника и проверкой прав бота.","A safe access gate with a member role and bot permission checks."], ch:[["#верификация","#verify"]], rl:[["Verified","Verified"]]},
+  {tier:0, on:false, n:["Экономика и уровни","Economy & levels"], d:["Баланс, награды, ранги, лидерборд и активность сообщества.","Balance, rewards, ranks, leaderboard and community activity."], ch:[["#уровни","#levels"],["#лидерборд","#leaderboard"]], rl:[["Lvl 10","Lvl 10"]]},
+  {tier:1, on:true,  n:["Управление ролями","Role management"], d:["Самовыдача ролей, роли по реакциям и сохранение ролей участника.","Self-assignable roles, reaction roles and role persistence."], ch:[["#выбор-ролей","#pick-roles"]], rl:[]},
+  {tier:1, on:false, n:["Предложения","Suggestions"], d:["Оформленные идеи сообщества, голосование и решение модератора.","Structured community ideas, voting and a moderator verdict."], ch:[["#предложения","#suggestions"]], rl:[]},
+  {tier:0, on:true,  n:["Автоответчик","Auto-responder"], d:["Группы ответов, до 25 редактируемых фраз, точное совпадение, канал и кулдаун.","Answer groups, up to 25 editable phrases, exact match, channel and cooldown."], ch:[["#вопросы-ответы","#q-and-a"]], rl:[]},
+  {tier:0, on:false, n:["Starboard","Starboard"], d:["Свой канал, эмодзи, порог реакций и защита от self-star.","Custom channel, emoji, reaction threshold and self-star protection."], ch:[["#лучшее","#starboard"]], rl:[]},
+  {tier:0, on:true,  n:["Аудит и логи","Audit & logs"], d:["События сервера и модерации в закрытом канале администрации.","Server and moderation events in a private admin channel."], ch:[["#аудит","#audit"]], rl:[]},
+  {tier:0, on:true,  n:["Приватные голосовые","Private voice"], d:["Временные комнаты с каналом создания и панелью владельца.","Temporary rooms with a creation channel and an owner panel."], ch:[["◍ Создать комнату","◍ Create room"]], rl:[]},
+  {tier:0, on:false, n:["Розыгрыши и формы","Giveaways & forms"], d:["Управляемые конкурсы и структурированные заявки прямо в Discord.","Managed contests and structured applications right inside Discord."], ch:[["#розыгрыши","#giveaways"]], rl:[["Победитель","Winner"]]}
+];
+
+const GAMES = [
+  ["Универсальное сообщество","Universal community"],["Anime Community","Anime Community"],["Political RP","Political RP"],
+  ["Магазин и услуги","Shop & services"],["YouTube / Streamer","YouTube / Streamer"],["Among Us","Among Us"],
+  ["Apex Legends","Apex Legends"],["Rust","Rust"],["Valorant","Valorant"],["Counter-Strike 2","Counter-Strike 2"],
+  ["Minecraft","Minecraft"],["Roblox","Roblox"],["Dota 2","Dota 2"],["GTA V RolePlay","GTA V RolePlay"],
+  ["League of Legends","League of Legends"],["PUBG","PUBG"]
+];
+
+const TPL = [
+  {cmd:"community", cat:1, lvl:0, n:["Универсальное сообщество","Universal community"], d:["Понятный старт для клуба или дружеского сообщества.","A clear start for a club or a friendly community."]},
+  {cmd:"shop", cat:3, lvl:0, n:["Магазин и услуги","Shop & services"], d:["Витрина товаров, правила покупки, отзывы и тикеты.","Product showcase, purchase rules, reviews and tickets."]},
+  {cmd:"yt", cat:1, lvl:0, n:["YouTube / Streamer","YouTube / Streamer"], d:["Анонсы, обсуждения, предложения и комнаты для игры.","Announcements, discussion, suggestions and game rooms."]},
+  {cmd:"cs2", cat:0, lvl:1, n:["Counter-Strike 2","Counter-Strike 2"], d:["Поиск команды, праки, турниры, торговля и лобби 5×5.","Team search, practice, tournaments, trading and 5v5 lobbies."]},
+  {cmd:"minecraft", cat:0, lvl:1, n:["Minecraft","Minecraft"], d:["База для SMP: новости, помощь, торговля, поиск команды.","An SMP base: news, help, trading and team search."]},
+  {cmd:"gta", cat:2, lvl:1, n:["GTA V RolePlay","GTA V RolePlay"], d:["RP-каркас: фракции, EMS, полиция, криминал, бизнес.","An RP frame: factions, EMS, police, crime and business."]},
+  {cmd:"valorant", cat:0, lvl:1, n:["Valorant","Valorant"], d:["Ранговые лобби, скримы, состав команды и клипы.","Ranked lobbies, scrims, roster and clips."]},
+  {cmd:"dota", cat:0, lvl:1, n:["Dota 2","Dota 2"], d:["Поиск пати по ролям, MMR-каналы, разбор реплеев.","Party search by role, MMR channels and replay reviews."]}
+];
+
+const REVIEWS = [
+  {t:"топчик", a:"User***50", i:["Discord, 300 ₽","Discord, 300 ₽"]},
+  {t:"имба", a:"W***f", i:["Mobile Legends, 10 ₽","Mobile Legends, 10 ₽"]},
+  {t:"Бот четкий, все настраивает так как надо! Всем советую, есть все категории игр. Желаю удачи в развитии!!!", a:"User***79", i:["Discord, 60 ₽","Discord, 60 ₽"]},
+  {t:"гуд", a:"G***i", i:["Discord, 10 ₽","Discord, 10 ₽"]},
+  {t:"mojno", a:"W***z", i:["Discord, 10 ₽","Discord, 10 ₽"]},
+  {t:"топ", a:"Buyer***87", i:["Rust, 10 ₽","Rust, 10 ₽"]},
+  {t:"Все круто, спасибо", a:"User***68", i:["Discord, 10 ₽","Discord, 10 ₽"]},
+  {t:"норм", a:"Buyer***39", i:["Discord, 10 ₽","Discord, 10 ₽"]},
+  {t:"Все четко", a:"Buyer***35", i:["Discord, 10 ₽","Discord, 10 ₽"]},
+  {t:"Кочнуто", a:"Buyer***63", i:["Discord, 10 ₽","Discord, 10 ₽"]},
+  {t:"сильнейший", a:"User***39", i:["Mobile Legends, 1000 ₽","Mobile Legends, 1000 ₽"]},
+  {t:"все круто, спс!", a:"User***97", i:["Discord, 10 ₽","Discord, 10 ₽"]},
+  {t:"Круто", a:"Buyer***52", i:["Discord, 10 ₽","Discord, 10 ₽"]}
+];
+
+const FAQ = [
+  {q:["G-SERVER бесплатен?","Is G-SERVER free?"],
+   a:["Да. Бесплатное ядро работает без срока: тикеты, приветствия и автороли, верификация, управление ролями и предложения. Дополнительно новый сервер получает 30 дней полного Premium trial без привязки карты.","Yes. The free core works with no time limit: tickets, welcome and autoroles, verification, role management and suggestions. On top of that every new server gets 30 days of full Premium trial with no card required."]},
+  {q:["Что происходит после окончания триала?","What happens when the trial ends?"],
+   a:["Premium-модули перестают выполняться, но их настройки не удаляются. Бесплатное ядро продолжает работать как обычно. Активируйте ключ — и всё включится в том же виде, в котором вы это настроили.","Premium modules stop running, but their settings are not deleted. The free core keeps working as usual. Activate a key and everything comes back exactly as you configured it."]},
+  {q:["Мои каналы будут удалены?","Will my channels be deleted?"],
+   a:["Нет. G-SERVER создаёт недостающие каналы и роли и не удаляет ваши настройки при истечении Premium. Перед применением панель показывает, что именно будет создано.","No. G-SERVER creates missing channels and roles and never deletes your setup when Premium expires. Before applying, the dashboard shows exactly what will be created."]},
+  {q:["Как работают рефералы?","How do referrals work?"],
+   a:["Пригласите друга по своему коду через /referral use. Друг получает продлённый trial, а вы — дополнительные дни Premium за каждый подключённый сервер.","Invite a friend with your code via /referral use. Your friend gets an extended trial and you get extra Premium days for every connected server."]},
+  {q:["Какие модули работают сегодня?","Which modules work today?"],
+   a:["12 модулей доступны прямо сейчас — от автомодерации и тикетов до Starboard, приватных голосовых и розыгрышей. Функции из Roadmap не показываются как готовые и не возвращают ложных успешных ответов.","12 modules are available right now — from auto-moderation and tickets to Starboard, private voice and giveaways. Roadmap features are never shown as ready and never return false success responses."]},
+  {q:["Как мне настроить сервер?","How do I set up my server?"],
+   a:["Добавьте бота, войдите в панель через Discord и выберите сервер. Дальше — либо шаблон командой !setup, либо настройка модулей вручную. Панель проверит права и покажет результат применения.","Add the bot, sign in to the dashboard with Discord and pick a server. Then either deploy a template with !setup or configure modules manually. The dashboard checks permissions and shows the result."]},
+  {q:["Могу ли я использовать триал на нескольких серверах?","Can I use the trial on several servers?"],
+   a:["Один ключ действует на один выбранный сервер. Trial также активируется для конкретного сервера — выбрать его нужно в панели перед активацией.","One key works for one selected server. The trial is also activated for a specific server — pick it in the dashboard before activation."]}
+];
+
+const PIPE = [
+  {t:["Настройки проверены","Settings validated"], s:["Черновик сохранён на сервере","Draft saved on the server"]},
+  {t:["Задача в очереди","Task queued"], s:["Worker забрал операцию","The worker picked up the operation"]},
+  {t:["Worker применяет изменения","Worker applies the changes"], s:["Lease продлевается heartbeat-сообщениями","The lease is extended by heartbeat messages"]},
+  {t:["Discord подтвердил результат","Discord confirmed the result"], s:["Запись появилась в журнале действий","A record appeared in the action log"]}
+];
+
+const CMDS = [
+  {h:"!setup", tl:"minecraft", l:["Быстрый старт шаблона","Template quick start"]},
+  {h:"/automod", tl:"config", l:["Управление защитой","Protection settings"]},
+  {h:"/giveaway", tl:"start", l:["Запуск розыгрыша","Launch a giveaway"]},
+  {h:"/referral", tl:"info", l:["Партнёрская система","Referral programme"]}
+];
+
+const T = {
+  navTemplates:["Шаблоны","Templates"], navPricing:["Цены","Pricing"], navDocs:["Документация","Docs"],
+  navModules:["Модули","Modules"], login:["Войти","Sign in"], addBot:["Добавить бота","Add the bot"],
+  theme:["Тема","Theme"],
+  heroBadge:["Бесплатное ядро навсегда · 30 дней Premium","Free core forever · 30 days of Premium"],
+  heroH1a:["Целый Discord-сервер.","A whole Discord server."],
+  heroH1b:["Одной командой.","In one command."],
+  heroSub:["Каналы, роли, тикеты, защита — G-SERVER собирает структуру сам, показывает, что именно применилось, и починит, если Discord чего-то не отдал.","Channels, roles, tickets, protection — G-SERVER builds the structure for you, shows exactly what was applied and repairs whatever Discord did not return."],
+  heroCta2:["Смотреть 16 шаблонов","See all 16 templates"],
+  heroFacts:[
+    [{title:"Бесплатное ядро", sub:"5 модулей без срока"},{title:"Premium триал", sub:"30 дней на сервер"},{title:"Ключ на месяц", sub:"Активация в панели"}],
+    [{title:"Free core", sub:"5 modules, no time limit"},{title:"Premium trial", sub:"30 days per server"},{title:"Monthly key", sub:"Activated in the dashboard"}]
+  ],
+  termChan:["discord · #команды","discord · #commands"],
+  termApplied:["Применено · 24 канала · 9 ролей · 0 дубликатов","Applied · 24 channels · 9 roles · 0 duplicates"],
+  termReplay:["Заново","Replay"],
+  phaseReady:["готов","ready"], phaseInput:["ввод","typing"], phaseCreate:["создание","creating"], phaseDone:["готово","done"],
+  workerActive:["Worker активен","Worker is live"],
+  statServers:["серверов с ботом","servers with the bot"], statUsers:["пользователей","users"], statPremium:["премиум-серверов","premium servers"],
+  howKicker:["Как это работает","How it works"],
+  howH2:["Три шага. Дальше бот сам.","Three steps. The bot takes it from there."],
+  howSub:["Панель объясняет каждый модуль, проверяет доступ и права, а бот применяет конфигурацию без дубликатов.","The dashboard explains every module, checks access and permissions, and the bot applies the configuration without duplicates."],
+  how1t:["Подключите сервер","Connect your server"],
+  how1d:["Вход через Discord, выбор сервера и проверка, что бот на месте и с нужными правами.","Sign in with Discord, pick a server and confirm the bot is there with the right permissions."],
+  how2t:["Настройте модули","Configure modules"],
+  how2d:["Бесплатные или Premium-модули, каналы, роли, фильтры и правила поведения.","Free or Premium modules, channels, roles, filters and behaviour rules."],
+  how3t:["Примените и проверьте","Apply and verify"],
+  how3d:["Бот создаст недостающее, сохранит настройки и вернёт понятный статус с ремонтом.","The bot creates what is missing, saves the setup and returns a clear status with repair."],
+  videoKicker:["Обзор","Overview"],
+  videoH2:["Посмотрите, как это работает","See it in action"],
+  videoSub:["Короткий обзор панели, шаблонов и применения конфигурации в Discord.","A short tour of the dashboard, templates and applying configuration in Discord."],
+  demoKicker:["Живое демо","Live demo"],
+  demoH2:["Щёлкните модуль — увидите сервер","Toggle a module — watch the server"],
+  demoSub:["Слева то, что вы включаете в панели. Справа — что появится в Discord после применения. Ровно так это и работает.","On the left is what you enable in the dashboard. On the right is what appears in Discord after applying. That is exactly how it works."],
+  demoModules:["Модули сервера","Server modules"], demoOn:["вкл.","on"], demoReset:["сброс","reset"],
+  demoCh:["кан.","ch."], demoRoles:["ролей","roles"], demoCreated:["создан","created"],
+  grpInfo:["ИНФОРМАЦИЯ","INFORMATION"], grpCommunity:["СООБЩЕСТВО","COMMUNITY"],
+  grpFromModules:["ОТ МОДУЛЕЙ","FROM MODULES"], grpRoles:["РОЛИ","ROLES"],
+  chRules:["правила","rules"], chNews:["новости-проекта","project-news"], chGeneral:["общий-чат","general"], chLft:["поиск-команды","looking-for-team"],
+  applyLineA:["Применено · ","Applied · "], applyLineB:[" каналов · "," channels · "], applyLineC:[" ролей · подтверждено"," roles · confirmed"],
+  waysKicker:["Два способа","Two ways"],
+  waysH2:["Панель или команды — как удобнее","Dashboard or commands — your call"],
+  waysSub:["Глубокая настройка в веб-панели или быстрые действия прямо в Discord. Нажмите на команду, чтобы скопировать.","Deep configuration in the web dashboard or quick actions right in Discord. Click a command to copy it."],
+  copy:["копировать","copy"], copied:["скопировано","copied"],
+  dashSlot:["Скриншот панели управления · 16:10","Dashboard screenshot · 16:10"],
+  dashHint:["место под ваш скриншот — перетащите файл","drop your screenshot here"],
+  modKicker:["Доступно сейчас","Available now"],
+  modH2:["12 модулей. Видно, где Premium","12 modules. Premium clearly marked"],
+  modSub:["После триала бесплатное ядро продолжает работать. Расширенные модули остаются настроенными и разблокируются ключом.","When the trial ends the free core keeps working. Advanced modules stay configured and unlock with a key."],
+  tierPrem:["Premium","Premium"], tierFree:["Бесплатно","Free"],
+  roadmapTitle:["Roadmap · ещё не доступно","Roadmap · not available yet"],
+  roadmapNote:["Не показываем как готовое и не возвращаем ложных успехов.","Never shown as ready, never returns a false success."],
+  roadmap:[["Ивенты","Считалочка","Межсерверный чат","Восстановление"],["Events","Counting","Cross-server chat","Recovery"]],
+  arBadge:["Premium · Автоответчик","Premium · Auto-responder"],
+  arH2:["Один ответ — на сотню формулировок","One answer for a hundred wordings"],
+  arSub:["Собирайте похожие вопросы в группы. Любую фразу можно изменить, выключить на время или удалить, не переписывая общий ответ.","Group similar questions together. Any phrase can be edited, muted for a while or removed without rewriting the shared answer."],
+  arFeatures:[
+    ["Вставка списка через запятую или новую строку","Точное или частичное совпадение","Переключатель для каждой фразы и всей группы","Канал, кулдаун и подтверждённое применение"],
+    ["Paste a list separated by commas or new lines","Exact or partial matching","A toggle for every phrase and for the whole group","Channel, cooldown and confirmed apply"]
+  ],
+  arGuide:["Полная инструкция","Full guide"],
+  arGroup:["Группа ответов #1","Answer group #1"], arGroupSub:["Один ответ для нескольких фраз","One answer for several phrases"],
+  arActive:["Активна","Active"], arPhrases:["Ключевые фразы","Key phrases"], arAnswer:["Ответ бота","Bot answer"],
+  arAnswerText:["Premium-ключ действует 30 дней. Выберите сервер в панели и активируйте ключ в разделе оплаты.","A Premium key lasts 30 days. Pick a server in the dashboard and activate the key in the billing section."],
+  arChannel:["канал: #вопросы-ответы","channel: #q-and-a"], arCooldown:["кулдаун: 30с","cooldown: 30s"],
+  arAdd:["+ фраза","+ phrase"],
+  stApplied:["Применено","Applied"], stQueued:["В очереди","Queued"], stDraft:["Не сохранено","Unsaved"],
+  syncKicker:["Надёжная синхронизация","Reliable sync"],
+  syncH2:["Не «сохранено», а «Discord подтвердил»","Not “saved” but “Discord confirmed”"],
+  syncSub:["Панель отделяет черновик от фактического применения. Для каждой операции видны очередь, heartbeat воркера, число попыток, результат и точная причина ошибки.","The dashboard separates a draft from the actual apply. For every operation you see the queue, worker heartbeat, retry count, result and the exact error reason."],
+  syncPair:["Discord ↔ Панель","Discord ↔ Dashboard"],
+  syncAttempt:["попытка","attempt"],
+  syncLink1:["Как работает синхронизация","How sync works"], syncLink2:["Журналы и диагностика","Logs & diagnostics"],
+  syncConn:["Связь","Connection"], syncLastHb:["последний heartbeat · ","last heartbeat · "],
+  syncQueue:["Очередь","Queue"], syncWaiting:["задач ожидает","tasks waiting"],
+  syncResult:["Результат","Result"], syncConfirmed:["Подтверждено ботом","Confirmed by the bot"],
+  syncJournal:["запись в журнале действий","a record in the action log"],
+  tplKicker:["16 реальных шаблонов","16 real templates"],
+  tplH2:["Не макеты, а рабочая архитектура","Not mockups — working architecture"],
+  tplCats:[["Все","Игры","Сообщество","RolePlay","Магазин"],["All","Games","Community","RolePlay","Shop"]],
+  tplLevels:[["Средний","Расширенный"],["Medium","Advanced"]],
+  tplAll:["Все шаблоны и структура каналов","All templates and channel structure"],
+  prKicker:["Цены","Pricing"],
+  prH2:["Честно и без сюрпризов","Fair and without surprises"],
+  prSub:["Начните бесплатно. Приглашайте друзей. Улучшайте, когда нужно больше.","Start free. Invite friends. Upgrade when you need more."],
+  prFreeLabel:["Бесплатно навсегда","Free forever"], prFreePrice:["0 ₽","0 ₽"],
+  prFreeSub:["Плюс 30 дней полного Premium trial","Plus 30 days of full Premium trial"],
+  prFreeList:[
+    ["Тикеты, приветствия, верификация","Роли и предложения без срока","Основные ≈10% веб-панели","Без карты и удаления настроек"],
+    ["Tickets, welcome, verification","Roles and suggestions with no limit","The core ≈10% of the dashboard","No card, no settings wiped"]
+  ],
+  prFreeCta:["Начать","Get started"],
+  prBest:["РЕКОМЕНДУЕМ","RECOMMENDED"], prDays:["дней","days"],
+  prPremSub:["Один ключ · один выбранный сервер","One key · one selected server"],
+  prPremList:[
+    ["Все работающие Premium-модули","Расширенные разделы панели","Применение, проверка и repair","Активация после выбора сервера"],
+    ["Every working Premium module","Advanced dashboard sections","Apply, verify and repair","Activated after picking a server"]
+  ],
+  prPremCta:["Купить на FunPay","Buy on FunPay"],
+  prRefLabel:["Реферальный бонус","Referral bonus"],
+  prRefServers:["серверов","servers"], prRefDays:["дней Premium","Premium days"],
+  prRefList:[
+    ["Всё из бесплатного периода","+30 дней Premium за каждый сервер","Те же ограничения, без карты"],
+    ["Everything from the free tier","+30 Premium days per server","Same limits, no card"]
+  ],
+  prCompare:["Сравнить все функции →","Compare all features →"],
+  docsKicker:["Документация","Documentation"],
+  docsH2:["От первого setup до диагностики","From the first setup to diagnostics"],
+  docsAll:["Открыть все руководства →","Open all guides →"],
+  docsCards:[
+    [{t:"Шаблоны и Studio", d:"Выбрать архитектуру, сохранить свой шаблон и безопасно развернуть его."},
+     {t:"Сохранить и применить", d:"Черновик, очередь бота, подтверждение, повтор задачи и причины ошибок."},
+     {t:"Настройка автоответов", d:"Списки фраз, режим совпадения, канал, кулдаун и тестирование."},
+     {t:"Статус и журналы", d:"Heartbeat, очередь, попытки, request ID и безопасная диагностика."}],
+    [{t:"Templates & Studio", d:"Pick an architecture, save your own template and deploy it safely."},
+     {t:"Save and apply", d:"Draft, bot queue, confirmation, retries and clear error reasons."},
+     {t:"Auto-responder setup", d:"Phrase lists, match mode, channel, cooldown and testing."},
+     {t:"Status & logs", d:"Heartbeat, queue, retries, request ID and safe diagnostics."}]
+  ],
+  revH2:["Нам доверяют","Trusted by communities"],
+  revSub:["Реальные отзывы подтверждённых покупателей на FunPay","Real reviews from verified FunPay buyers"],
+  revBtn:["Смотреть на FunPay","View on FunPay"],
+  faqH2:["Частые вопросы","Frequently asked questions"],
+  ctaH2:["Соберите сервер за минуты","Build your server in minutes"],
+  ctaSub:["Бесплатное ядро навсегда, 30 дней Premium и ни одной карты на старте.","A free core forever, 30 days of Premium and no card to begin."],
+  ctaDocs:["Читать документацию","Read the docs"],
+  ftTagline:["Профессиональный бот для автоматической настройки Discord-серверов. Создано для масштабных сообществ.","A professional bot for automatic Discord server setup. Built for large communities."],
+  ftProduct:["Продукт","Product"], ftTemplates:["Шаблоны","Templates"], ftLegal:["Правовая информация","Legal"],
+  ftDashboard:["Панель","Dashboard"], ftGames:["Игровые","Games"], ftRoleplay:["RolePlay","RolePlay"], ftCommunity:["Сообщества","Communities"],
+  ftTos:["Условия использования","Terms of service"], ftPrivacy:["Политика конфиденциальности","Privacy policy"],
+  ftCopy:["© 2026 G-SERVER. Все права защищены.","© 2026 G-SERVER. All rights reserved."],
+  ftNotAff:["Не связано с Discord Inc.","Not affiliated with Discord Inc."]
+};
+
+const INVITE = "https://discord.com/oauth2/authorize?client_id=1517454018547417148&permissions=8&integration_type=0&scope=bot";
+
+class Component extends DCLogic {
+  state = {
+    theme:"dark", lang:"ru", menuOpen:false,
+    typed:"", treeCount:0, phase:"phaseReady",
+    stats:[0,0,0],
+    mods: MODULES.map(m => m.on),
+    cat:0, faqOpen:0, copied:null,
+    phrases:[["цена","price"],["тарифы","plans"],["как купить Premium","how to buy Premium"]],
+    saved:2, refCount:2,
+    pipeStep:3, attempt:1, hb:1.4, queueLen:3,
+    beats: Array.from({length:24}, (_,i) => .3 + .7*Math.abs(Math.sin(i*1.7)))
+  };
+
+  applyAccent() {
+    const a = this.props.accent;
+    if (!a) return;
+    const map = {
+      "#ff9c33": ["#ff9c33","#ffbc70","#150c02","rgba(255,156,51,.13)","rgba(255,156,51,.34)","#c4620a","#e58412","#fff8ef","rgba(196,98,10,.1)","rgba(196,98,10,.22)"],
+      "#54d98c": ["#54d98c","#8ce8b3","#04170c","rgba(84,217,140,.13)","rgba(84,217,140,.3)","#12784a","#189659","#f0fff6","rgba(18,120,74,.1)","rgba(18,120,74,.2)"],
+      "#5b9dff": ["#5b9dff","#94bdff","#020c1c","rgba(91,157,255,.14)","rgba(91,157,255,.3)","#1f5fc4","#2b78e8","#f2f7ff","rgba(31,95,196,.1)","rgba(31,95,196,.2)"],
+      "#e8e6e1": ["#e8e6e1","#ffffff","#0a0a0b","rgba(232,230,225,.11)","rgba(232,230,225,.22)","#2c2822","#4a443b","#fdfcfa","rgba(44,40,34,.08)","rgba(44,40,34,.16)"]
+    };
+    const v = map[a] || map["#ff9c33"];
+    let el = document.getElementById("gs-accent-a");
+    if (!el) { el = document.createElement("style"); el.id = "gs-accent-a"; document.head.appendChild(el); }
+    el.textContent = ":root{--acc:"+v[0]+";--acc-2:"+v[1]+";--acc-ink:"+v[2]+";--acc-soft:"+v[3]+";--acc-glow:"+v[4]+"}"
+      + 'html[data-theme="light"]{--acc:'+v[5]+";--acc-2:"+v[6]+";--acc-ink:"+v[7]+";--acc-soft:"+v[8]+";--acc-glow:"+v[9]+"}";
+  }
+  componentDidUpdate(prev) { if (prev.accent !== this.props.accent) this.applyAccent(); }
+
+  componentDidMount() {
+    this.applyAccent();
+    let t = this.props.defaultTheme || "dark";
+    let l = this.props.defaultLang || "ru";
+    try {
+      t = localStorage.getItem("gs-theme-a") || t;
+      l = localStorage.getItem("gs-lang-a") || l;
+    } catch(e) {}
+    this.setState({theme:t, lang:l});
+    document.documentElement.dataset.theme = t;
+    document.documentElement.lang = l;
+    this.runTerminal();
+    this.countUp();
+    this.tick = setInterval(() => this.setState(s => ({
+      hb:+(Math.random()*2.4+.3).toFixed(1),
+      queueLen: Math.max(0, Math.min(9, s.queueLen + (Math.random()>.5?1:-1))),
+      beats: s.beats.slice(1).concat([.25+Math.random()*.75])
+    })), 1600);
+    this.pipe = setInterval(() => this.setState(s => ({pipeStep:(s.pipeStep+1)%5})), 2400);
+  }
+  componentWillUnmount() {
+    clearInterval(this.tick); clearInterval(this.pipe);
+    (this.timers||[]).forEach(clearTimeout);
+  }
+
+  runTerminal() {
+    (this.timers||[]).forEach(clearTimeout);
+    this.timers = [];
+    const cmd = "!setup minecraft";
+    this.setState({typed:"", treeCount:0, phase:"phaseInput"});
+    for (let i=1;i<=cmd.length;i++) this.timers.push(setTimeout(() => this.setState({typed:cmd.slice(0,i)}), 260+i*62));
+    const after = 260+cmd.length*62+420;
+    this.timers.push(setTimeout(() => this.setState({phase:"phaseCreate"}), after-100));
+    for (let j=1;j<=TREE.length;j++) this.timers.push(setTimeout(() => this.setState({treeCount:j}), after+j*118));
+    this.timers.push(setTimeout(() => this.setState({phase:"phaseDone"}), after+TREE.length*118+250));
+  }
+
+  countUp() {
+    const targets = [66,675,64];
+    const start = performance.now();
+    const step = (now) => {
+      const p = Math.min(1,(now-start)/1400), e = 1-Math.pow(1-p,3);
+      this.setState({stats: targets.map(x => Math.round(x*e))});
+      if (p<1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  setTheme(t) {
+    document.documentElement.dataset.theme = t;
+    try { localStorage.setItem("gs-theme-a", t); } catch(e) {}
+    this.setState({theme:t});
+  }
+  setLang(l) {
+    document.documentElement.lang = l;
+    try { localStorage.setItem("gs-lang-a", l); } catch(e) {}
+    this.setState({lang:l});
+  }
+
+  renderVals() {
+    const s = this.state;
+    const dark = s.theme === "dark";
+    const i = s.lang === "en" ? EN : RU;
+    const tr = {};
+    for (const k in T) tr[k] = Array.isArray(T[k][i]) ? T[k][i] : T[k][i];
+
+    const cs = {srv:"var(--acc)", cat:"var(--fg-3)", txt:"var(--fg-2)", voc:"var(--fg-2)", role:"var(--ok)"};
+    const treeVisible = TREE.slice(0, s.treeCount).map(l => ({
+      sym:l.sym, label:l.v[i],
+      pad:(l.d ? 16 : 0)+"px",
+      symColor: l.k==="srv" ? "var(--acc)" : l.k==="role" ? "var(--ok)" : "var(--fg-3)",
+      color: cs[l.k],
+      size: l.k==="srv" ? "14px" : l.k==="cat" ? "10.5px" : "13px",
+      track: l.k==="cat" ? ".1em" : "0",
+      weight: (l.k==="srv"||l.k==="cat") ? "700" : "400"
+    }));
+
+    const lb = "padding:5px 9px;border-radius:6px;font-family:'JetBrains Mono';font-size:11px;font-weight:500;transition:all .16s ease;";
+    const on = lb+"background:var(--acc);color:var(--acc-ink)";
+    const off = lb+"background:transparent;color:var(--fg-3)";
+
+    const modules = MODULES.map((m,k) => {
+      const en = s.mods[k], prem = m.tier === 0;
+      return {
+        name:m.n[i], desc:m.d[i], tier: prem ? T.tierPrem[i] : T.tierFree[i],
+        trackBg: en ? "var(--acc)" : "var(--surf-3)",
+        knobBg: en ? "var(--acc-ink)" : "var(--fg-3)",
+        knobLeft: en ? "19px" : "3px",
+        titleColor: en ? "var(--fg)" : "var(--fg-3)",
+        tierBg: prem ? "var(--acc-soft)" : "var(--surf-2)",
+        tierColor: prem ? "var(--acc)" : "var(--fg-3)",
+        dot: en ? "var(--ok)" : "var(--surf-3)",
+        toggle: () => this.setState(st => { const n = st.mods.slice(); n[k] = !n[k]; return {mods:n}; })
+      };
+    });
+
+    const base = [
+      {name:T.grpInfo[i], items:[{sym:"#", name:T.chRules[i]},{sym:"#", name:T.chNews[i]}]},
+      {name:T.grpCommunity[i], items:[{sym:"#", name:T.chGeneral[i]},{sym:"#", name:T.chLft[i]}]}
+    ];
+    const extra = {name:T.grpFromModules[i], items:[]};
+    const roles = [];
+    MODULES.forEach((m,k) => {
+      if (!s.mods[k]) return;
+      m.ch.forEach(c => extra.items.push({sym: c[i][0]==="◍" ? "◍" : "#", name: c[i].replace(/^[#◍]\s?/,""), isNew:true}));
+      m.rl.forEach(r => roles.push({sym:"@", name:r[i], isNew:true}));
+    });
+    const discordGroups = base.concat(extra.items.length?[extra]:[], roles.length?[{name:T.grpRoles[i], items:roles}]:[]);
+    const chCount = 4 + extra.items.length;
+
+    const commands = CMDS.map((c,k) => ({
+      label:c.l[i], head:c.h, tail:c.tl,
+      hint: s.copied===k ? T.copied[i] : T.copy[i],
+      hintColor: s.copied===k ? "var(--ok)" : "var(--fg-3)",
+      copy: () => {
+        try { navigator.clipboard.writeText(c.h+" "+c.tl); } catch(e) {}
+        this.setState({copied:k});
+        setTimeout(() => this.setState({copied:null}), 1400);
+      }
+    }));
+
+    const cats = T.tplCats[i].map((c,k) => {
+      const a = s.cat === k;
+      return {
+        label:c,
+        count: k===0 ? TPL.length : TPL.filter(x => x.cat === k-1).length,
+        bg: a ? "var(--acc)" : "var(--surf)",
+        color: a ? "var(--acc-ink)" : "var(--fg-2)",
+        border: a ? "var(--acc)" : "var(--line)",
+        pick: () => this.setState({cat:k})
+      };
+    });
+    const visibleTemplates = (s.cat===0 ? TPL : TPL.filter(x => x.cat === s.cat-1)).map(x => ({
+      name:x.n[i], desc:x.d[i], cmd:x.cmd, slot:"a-tpl-"+x.cmd,
+      img:"images/templates/"+x.cmd+".webp",
+      cat: T.tplCats[i][x.cat+1], level: T.tplLevels[i][x.lvl]
+    }));
+
+    const pipeline = PIPE.map((p,k) => {
+      const done = k < s.pipeStep, act = k === s.pipeStep;
+      return {
+        title:p.t[i], sub:p.s[i],
+        ring: (done||act) ? "var(--acc)" : "var(--line-2)",
+        fill: done ? "var(--acc-soft)" : "var(--surf)",
+        dot: done ? "var(--acc)" : act ? "var(--acc-2)" : "var(--surf-3)",
+        titleColor: (done||act) ? "var(--fg)" : "var(--fg-3)"
+      };
+    });
+
+    const faq = FAQ.map((f,k) => ({
+      q:f.q[i], a:f.a[i], open: s.faqOpen===k,
+      rot: s.faqOpen===k ? "rotate(45deg)" : "rotate(0deg)",
+      qColor: s.faqOpen===k ? "var(--acc)" : "var(--fg)",
+      toggle: () => this.setState(st => ({faqOpen: st.faqOpen===k ? -1 : k}))
+    }));
+
+    const POOL = [["скидки","discounts"],["доставка","delivery"],["гарантия","warranty"],["как оплатить","how to pay"],["есть ли триал","is there a trial"],["промокод","promo code"]];
+    const games = GAMES.map(g => g[i]);
+    const revs = REVIEWS.concat(REVIEWS).map(r => ({text:r.t, initial:r.a[0].toUpperCase(), author:r.a, info:r.i[i]}));
+
+    return {
+      t: tr, inviteUrl: INVITE,
+      isDark:dark, isLight:!dark,
+      toggleTheme: () => this.setTheme(dark ? "light" : "dark"),
+      setRu: () => this.setLang("ru"), setEn: () => this.setLang("en"),
+      langRuStyle: s.lang==="ru" ? on : off, langEnStyle: s.lang==="en" ? on : off,
+      menuOpen: s.menuOpen,
+      burgerPath: s.menuOpen ? "M6 6l12 12M18 6L6 18" : "M4 7h16M4 12h16M4 17h16",
+      toggleMenu: () => this.setState(st => ({menuOpen: !st.menuOpen})),
+      closeMenu: () => this.setState({menuOpen:false}),
+
+      typed:s.typed, treeVisible, termPhase: T[s.phase][i], replay: () => this.runTerminal(),
+      statServers:s.stats[0], statUsers:s.stats[1], statPremium:s.stats[2],
+      marqueeA: games.concat(games), marqueeB: games.slice().reverse().concat(games.slice().reverse()),
+
+      modules, enabledCount: s.mods.filter(Boolean).length, discordGroups,
+      channelCount: chCount, roleCount: roles.length,
+      applyLine: T.applyLineA[i] + chCount + T.applyLineB[i] + roles.length + T.applyLineC[i],
+      resetMods: () => this.setState({mods: MODULES.map(m => m.on)}),
+
+      commands,
+      phrases: s.phrases.map((p,k) => ({
+        text:p[i],
+        remove: () => this.setState(st => ({phrases: st.phrases.filter((_,j) => j!==k), saved:0}))
+      })),
+      addPhrase: () => this.setState(st => ({phrases: st.phrases.concat([POOL[st.phrases.length % POOL.length]]), saved:0})),
+      savedLabel: s.saved===2 ? T.stApplied[i] : s.saved===1 ? T.stQueued[i] : T.stDraft[i],
+      savedColor: s.saved===2 ? "var(--ok)" : s.saved===1 ? "var(--acc)" : "var(--fg-3)",
+
+      pipeline, pipeFill: Math.min(100,(s.pipeStep/(PIPE.length-1))*100)+"%",
+      attempt:s.attempt, reqId:"a41f7c",
+      hbAgo: s.hb + (i===EN ? "s ago" : "s назад"),
+      beats: s.beats.map(v => ({h: Math.round(v*100)+"%", color: v>.75 ? "var(--acc)" : "var(--surf-3)"})),
+      queueLen:s.queueLen, queueFill: Math.min(100, s.queueLen*11)+"%",
+
+      cats, visibleTemplates,
+      docsCards: T.docsCards[i].map((d,k) => ({
+        n: "0" + (k+1), t: d.t, d: d.d,
+        href: "./docs.html#" + ["templates","dashboard-workflow","autoresponder","sync-health"][k]
+      })),
+      reviewsA: revs, faq,
+      showReviews: this.props.showReviews !== false,
+      refCount:s.refCount, refDays:s.refCount*30,
+      incRef: () => this.setState(st => ({refCount: Math.min(12, st.refCount+1)})),
+      decRef: () => this.setState(st => ({refCount: Math.max(1, st.refCount-1)}))
+    };
+  }
+}
+</script>
+</body>
+</html>

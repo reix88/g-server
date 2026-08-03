@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  :root{
+    --bg:#08080a; --bg-2:#0c0c0f; --bg-blur:rgba(8,8,10,.72);
+    --surf:#111114; --surf-2:#17171c; --surf-3:#1e1e24;
+    --line:rgba(255,255,255,.09); --line-2:rgba(255,255,255,.17);
+    --fg:#f5f4f2; --fg-2:#a5a4a0; --fg-3:#6d6c68;
+    --acc:#ff9c33; --acc-2:#ffbc70; --acc-ink:#150c02; --acc-soft:rgba(255,156,51,.13);
+    --ok:#54d98c; --warn:#ffd166; --warn-soft:rgba(255,209,102,.12);
+    --pad:26px;
+    --shell:246px minmax(0,1fr) 210px;
+    --asideL:block; --asideR:block; --tocpad:40px;
+    --mainpad:44px; --tbl:minmax(0,1fr) minmax(0,1.5fr);
+    --navshow:flex; --burger:none; --smshow:flex; --stick:sticky;
+  }
+  html[data-theme="light"]{
+    --bg:#f6f4f0; --bg-2:#fffefc; --bg-blur:rgba(246,244,240,.78);
+    --surf:#ffffff; --surf-2:#f4f1ec; --surf-3:#eae6df;
+    --line:rgba(28,22,14,.11); --line-2:rgba(28,22,14,.2);
+    --fg:#18150f; --fg-2:#6a6459; --fg-3:#989286;
+    --acc:#c4620a; --acc-2:#e58412; --acc-ink:#fff8ef; --acc-soft:rgba(196,98,10,.1);
+    --ok:#1f9d55; --warn:#9a6b00; --warn-soft:rgba(154,107,0,.1);
+  }
+  @media (max-width:1180px){ :root{--shell:246px minmax(0,1fr); --asideR:none; --mainpad:32px} }
+  @media (max-width:900px){
+    :root{--pad:18px; --shell:minmax(0,1fr); --asideL:none; --mainpad:18px;
+      --navshow:none; --burger:grid; --smshow:none; --stick:static; --tbl:minmax(0,1fr)}
+  }
+  body{background:var(--bg);color:var(--fg);font-family:'IBM Plex Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased;text-wrap:pretty}
+  a{color:var(--acc);text-decoration:none;transition:color .18s ease}
+  a:hover{color:var(--acc-2)}
+  h1,h2,h3,h4{margin:0;font-family:'Space Grotesk',sans-serif;letter-spacing:-.028em;line-height:1.12}
+  p{margin:0}
+  button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
+  ::selection{background:var(--acc);color:var(--acc-ink)}
+  ::-webkit-scrollbar{width:11px;height:11px}
+  ::-webkit-scrollbar-track{background:var(--bg)}
+  ::-webkit-scrollbar-thumb{background:var(--surf-3);border-radius:9px;border:3px solid var(--bg)}
+  @keyframes gs-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+</style>
+</helmet>
+
+<div id="top" style="background:var(--bg);color:var(--fg);min-height:100vh;overflow-x:clip;font-size:16px;line-height:1.55">
+
+  <header style="position:sticky;top:0;z-index:90;background:var(--bg-blur);backdrop-filter:blur(16px) saturate(140%);border-bottom:1px solid var(--line)">
+    <div style="max-width:1400px;margin:0 auto;padding:13px var(--pad);display:flex;align-items:center;gap:14px">
+      <a href="./index.html" style="display:flex;align-items:center;gap:11px;flex-shrink:0">
+        <span style="width:31px;height:31px;border-radius:9px;background:linear-gradient(148deg,var(--acc-2),var(--acc));display:grid;place-items:center;font-family:'Space Grotesk';font-weight:700;font-size:17px;color:var(--acc-ink)">G</span>
+        <span style="font-family:'Space Grotesk';font-weight:700;font-size:15.5px;color:var(--fg)">G-SERVER</span>
+      </a>
+      <span style="padding:3px 9px;border-radius:6px;background:var(--surf-2);font-family:'JetBrains Mono';font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--fg-3)">docs</span>
+      <nav style="display:var(--navshow);align-items:center;gap:2px">
+        <a href="./templates.html" style="padding:7px 12px;border-radius:9px;font-size:14px;font-weight:500;color:var(--fg-2)" style-hover="background:var(--surf-2);color:var(--fg)">{{ t.navTemplates }}</a>
+        <a href="./pricing.html" style="padding:7px 12px;border-radius:9px;font-size:14px;font-weight:500;color:var(--fg-2)" style-hover="background:var(--surf-2);color:var(--fg)">{{ t.navPricing }}</a>
+        <a href="./dashboard.html" style="padding:7px 12px;border-radius:9px;font-size:14px;font-weight:500;color:var(--fg-2)" style-hover="background:var(--surf-2);color:var(--fg)">{{ t.navDashboard }}</a>
+      </nav>
+      <div style="flex:1"></div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div style="display:flex;align-items:center;gap:1px;padding:3px;border:1px solid var(--line);border-radius:9px;background:var(--surf)">
+          <button onClick="{{ setRu }}" style="{{ langRuStyle }}">RU</button>
+          <button onClick="{{ setEn }}" style="{{ langEnStyle }}">EN</button>
+        </div>
+        <button onClick="{{ toggleTheme }}" style="width:33px;height:33px;border:1px solid var(--line);border-radius:9px;background:var(--surf);display:grid;place-items:center;color:var(--fg-2);flex-shrink:0;transition:all .18s ease" style-hover="color:var(--acc);border-color:var(--line-2)">
+          <sc-if value="{{ isDark }}" hint-placeholder-val="{{ true }}">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"></circle><path d="M12 2v2.4M12 19.6V22M2 12h2.4M19.6 12H22M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M19.1 4.9l-1.7 1.7M6.6 17.4l-1.7 1.7"></path></svg>
+          </sc-if>
+          <sc-if value="{{ isLight }}" hint-placeholder-val="{{ false }}">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20.5 14.8A8.6 8.6 0 1 1 9.2 3.5a6.9 6.9 0 0 0 11.3 11.3Z"></path></svg>
+          </sc-if>
+        </button>
+        <a href="{{ inviteUrl }}" style="display:var(--smshow);padding:9px 17px;border-radius:10px;font-size:14px;font-weight:600;color:var(--acc-ink);background:linear-gradient(150deg,var(--acc-2),var(--acc));white-space:nowrap;transition:transform .16s ease" style-hover="transform:translateY(-1px);color:var(--acc-ink)">{{ t.addBot }}</a>
+        <button onClick="{{ toggleMenu }}" style="display:var(--burger);width:38px;height:38px;border:1px solid var(--line);border-radius:10px;background:var(--surf);place-items:center;color:var(--fg);flex-shrink:0">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="{{ burgerPath }}"></path></svg>
+        </button>
+      </div>
+    </div>
+    <sc-if value="{{ menuOpen }}" hint-placeholder-val="{{ false }}">
+      <div style="border-top:1px solid var(--line);padding:12px var(--pad) 18px;display:flex;flex-direction:column;gap:4px;animation:gs-in .2s ease both;max-height:70vh;overflow-y:auto">
+        <div style="font-family:'JetBrains Mono';font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--fg-3);padding:6px 4px">{{ t.guides }}</div>
+        <sc-for list="{{ nav }}" as="n" hint-placeholder-count="6">
+          <button onClick="{{ n.pickClose }}" style="padding:11px 4px;text-align:left;font-size:15.5px;font-weight:500;color:{{ n.color }};border-bottom:1px solid var(--line)">{{ n.title }}</button>
+        </sc-for>
+        <a href="./templates.html" style="padding:12px 4px;font-size:15.5px;font-weight:500;color:var(--fg-2);border-bottom:1px solid var(--line)">{{ t.navTemplates }}</a>
+        <a href="./pricing.html" style="padding:12px 4px;font-size:15.5px;font-weight:500;color:var(--fg-2);border-bottom:1px solid var(--line)">{{ t.navPricing }}</a>
+        <a href="./dashboard.html" style="padding:12px 4px;font-size:15.5px;font-weight:500;color:var(--fg-2);border-bottom:1px solid var(--line)">{{ t.navDashboard }}</a>
+      </div>
+    </sc-if>
+  </header>
+
+  <div style="max-width:1400px;margin:0 auto;display:grid;grid-template-columns:var(--shell)">
+
+    <aside style="display:var(--asideL);border-right:1px solid var(--line);padding:32px 22px 60px;position:sticky;top:53px;align-self:start;max-height:calc(100vh - 53px);overflow-y:auto">
+      <div style="font-family:'JetBrains Mono';font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--fg-3)">{{ t.guides }}</div>
+      <div style="display:flex;flex-direction:column;gap:2px;margin-top:14px">
+        <sc-for list="{{ nav }}" as="n" hint-placeholder-count="6">
+          <button onClick="{{ n.pick }}" style="display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:9px;text-align:left;background:{{ n.bg }};transition:background .16s ease" style-hover="background:var(--surf-2)">
+            <span style="width:3px;height:18px;border-radius:2px;background:{{ n.bar }};flex-shrink:0"></span>
+            <span style="font-size:14px;font-weight:500;color:{{ n.color }}">{{ n.title }}</span>
+          </button>
+        </sc-for>
+      </div>
+      <div style="height:1px;background:var(--line);margin:22px 0"></div>
+      <div style="font-family:'JetBrains Mono';font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--fg-3)">{{ t.links }}</div>
+      <div style="display:flex;flex-direction:column;gap:9px;margin-top:14px">
+        <a href="./templates.html" style="font-size:13.5px;color:var(--fg-2)" style-hover="color:var(--acc)">{{ t.linkTpl }}</a>
+        <a href="./pricing.html" style="font-size:13.5px;color:var(--fg-2)" style-hover="color:var(--acc)">{{ t.linkPricing }}</a>
+        <a href="./dashboard.html" style="font-size:13.5px;color:var(--fg-2)" style-hover="color:var(--acc)">{{ t.linkDash }}</a>
+      </div>
+      <div style="margin-top:26px;padding:15px 16px;border:1px solid var(--line);border-radius:13px;background:var(--surf)">
+        <div style="font-family:'Space Grotesk';font-weight:600;font-size:14px">{{ t.helpT }}</div>
+        <p style="margin:8px 0 0;font-size:13px;color:var(--fg-2);line-height:1.5">{{ t.helpD }}</p>
+      </div>
+    </aside>
+
+    <main style="padding:34px var(--mainpad) 70px;min-width:0">
+      <div style="display:flex;align-items:center;gap:9px;font-family:'JetBrains Mono';font-size:11.5px;color:var(--fg-3);flex-wrap:wrap">
+        {{ t.crumb }} <span>/</span> <span style="color:var(--acc)">{{ cur.title }}</span>
+      </div>
+      <h1 style="margin:16px 0 0;font-size:clamp(26px,3.4vw,44px);font-weight:700;max-width:22ch">{{ cur.h1 }}</h1>
+      <p style="margin:16px 0 0;font-size:clamp(15px,1.4vw,18px);color:var(--fg-2);max-width:66ch">{{ cur.lead }}</p>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:22px">
+        <sc-for list="{{ cur.meta }}" as="m" hint-placeholder-count="3">
+          <span style="display:flex;align-items:center;gap:8px;padding:7px 13px;border:1px solid var(--line);border-radius:999px;background:var(--surf);font-family:'JetBrains Mono';font-size:11.5px;color:var(--fg-2)">
+            <span style="width:5px;height:5px;border-radius:50%;background:var(--acc);flex-shrink:0"></span>{{ m }}
+          </span>
+        </sc-for>
+      </div>
+
+      <div style="height:1px;background:var(--line);margin:32px 0"></div>
+
+      <sc-for list="{{ cur.blocks }}" as="b" hint-placeholder-count="6">
+        <div id="{{ b.anchor }}" style="margin-bottom:34px;animation:gs-in .22s ease both">
+          <sc-if value="{{ b.isHeading }}" hint-placeholder-val="{{ true }}">
+            <h2 style="font-size:clamp(20px,2.2vw,26px);font-weight:600;scroll-margin-top:80px">{{ b.text }}</h2>
+          </sc-if>
+          <sc-if value="{{ b.isText }}" hint-placeholder-val="{{ false }}">
+            <p style="font-size:16.5px;color:var(--fg-2);line-height:1.7;max-width:74ch">{{ b.text }}</p>
+          </sc-if>
+          <sc-if value="{{ b.isSteps }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;flex-direction:column;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden">
+              <sc-for list="{{ b.items }}" as="it" hint-placeholder-count="4">
+                <div style="display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;padding:17px 18px;background:var(--surf)">
+                  <span style="font-family:'JetBrains Mono';font-size:12px;color:var(--acc)">{{ it.n }}</span>
+                  <span>
+                    <span style="display:block;font-family:'Space Grotesk';font-weight:600;font-size:16px">{{ it.title }}</span>
+                    <span style="display:block;font-size:15px;color:var(--fg-2);margin-top:6px;line-height:1.6">{{ it.body }}</span>
+                  </span>
+                </div>
+              </sc-for>
+            </div>
+          </sc-if>
+          <sc-if value="{{ b.isList }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;flex-direction:column;gap:11px">
+              <sc-for list="{{ b.lines }}" as="ln" hint-placeholder-count="4">
+                <div style="display:flex;gap:12px;align-items:flex-start">
+                  <span style="width:6px;height:6px;border-radius:50%;background:var(--acc);flex-shrink:0;margin-top:9px"></span>
+                  <span style="font-size:16px;color:var(--fg-2);line-height:1.65">{{ ln }}</span>
+                </div>
+              </sc-for>
+            </div>
+          </sc-if>
+          <sc-if value="{{ b.isCode }}" hint-placeholder-val="{{ false }}">
+            <div style="border:1px solid var(--line);border-radius:13px;background:var(--bg-2);overflow:hidden">
+              <div style="display:flex;align-items:center;gap:9px;padding:10px 15px;border-bottom:1px solid var(--line);background:var(--surf-2);font-family:'JetBrains Mono';font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--fg-3)">
+                <span style="width:6px;height:6px;border-radius:50%;background:var(--acc);flex-shrink:0"></span>{{ b.label }}
+              </div>
+              <div style="padding:16px 18px;font-family:'JetBrains Mono';font-size:13.5px;line-height:1.9;overflow-x:auto">
+                <sc-for list="{{ b.lines }}" as="ln" hint-placeholder-count="3">
+                  <div style="color:var(--fg-2);white-space:nowrap">{{ ln }}</div>
+                </sc-for>
+              </div>
+            </div>
+          </sc-if>
+          <sc-if value="{{ b.isNote }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;gap:14px;padding:18px 20px;border:1px solid var(--line);border-radius:13px;background:var(--warn-soft)">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--warn)" stroke-width="2" stroke-linecap="round" style="flex-shrink:0;margin-top:2px"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v5M12 16.2v.1"></path></svg>
+              <span>
+                <span style="display:block;font-family:'Space Grotesk';font-weight:600;font-size:15px;color:var(--warn)">{{ b.label }}</span>
+                <span style="display:block;font-size:15px;color:var(--fg-2);margin-top:6px;line-height:1.6">{{ b.text }}</span>
+              </span>
+            </div>
+          </sc-if>
+          <sc-if value="{{ b.isTable }}" hint-placeholder-val="{{ false }}">
+            <div style="border:1px solid var(--line);border-radius:13px;background:var(--surf);overflow:hidden">
+              <div style="display:grid;grid-template-columns:var(--tbl);padding:12px 18px;border-bottom:1px solid var(--line);background:var(--surf-2);font-family:'JetBrains Mono';font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--fg-3)">
+                <span>{{ b.col1 }}</span><span>{{ b.col2 }}</span>
+              </div>
+              <sc-for list="{{ b.rows }}" as="r" hint-placeholder-count="4">
+                <div style="display:grid;grid-template-columns:var(--tbl);gap:10px;padding:13px 18px;border-bottom:1px solid var(--line)">
+                  <span style="font-family:'JetBrains Mono';font-size:13px;color:var(--acc)">{{ r.k }}</span>
+                  <span style="font-size:14.5px;color:var(--fg-2);line-height:1.55">{{ r.v }}</span>
+                </div>
+              </sc-for>
+            </div>
+          </sc-if>
+        </div>
+      </sc-for>
+
+      <div style="display:flex;align-items:center;gap:12px;padding-top:22px;border-top:1px solid var(--line);flex-wrap:wrap">
+        <button onClick="{{ goPrev }}" style="display:flex;align-items:center;gap:9px;padding:13px 16px;border:1px solid var(--line);border-radius:12px;font-size:14px;color:var(--fg-2);transition:all .16s ease;text-align:left" style-hover="border-color:var(--acc);color:var(--acc)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M19 12H6M11.5 6l-6 6 6 6"></path></svg>
+          {{ prevTitle }}
+        </button>
+        <div style="flex:1"></div>
+        <button onClick="{{ goNext }}" style="display:flex;align-items:center;gap:9px;padding:13px 16px;border:1px solid var(--line);border-radius:12px;font-size:14px;color:var(--fg-2);transition:all .16s ease;text-align:right" style-hover="border-color:var(--acc);color:var(--acc)">
+          {{ nextTitle }}
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M5 12h13M12.5 6l6 6-6 6"></path></svg>
+        </button>
+      </div>
+    </main>
+
+    <aside style="display:var(--asideR);border-left:1px solid var(--line);padding:var(--tocpad) 20px 60px;position:sticky;top:53px;align-self:start;max-height:calc(100vh - 53px);overflow-y:auto">
+      <div style="font-family:'JetBrains Mono';font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--fg-3)">{{ t.onPage }}</div>
+      <div style="display:flex;flex-direction:column;gap:9px;margin-top:14px">
+        <sc-for list="{{ toc }}" as="x" hint-placeholder-count="4">
+          <a href="{{ x.href }}" style="font-size:13px;color:var(--fg-2);line-height:1.45" style-hover="color:var(--acc)">{{ x.text }}</a>
+        </sc-for>
+      </div>
+    </aside>
+  </div>
+
+  <footer style="border-top:1px solid var(--line);background:var(--bg-2)">
+    <div style="max-width:1400px;margin:0 auto;padding:30px var(--pad);display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+      <span style="font-size:13px;color:var(--fg-3)">{{ t.ftCopy }}</span>
+      <div style="flex:1"></div>
+      <a href="https://gserver.online/tos" style="font-size:13px;color:var(--fg-3)" style-hover="color:var(--acc)">{{ t.ftTos }}</a>
+      <a href="https://gserver.online/privacy" style="font-size:13px;color:var(--fg-3)" style-hover="color:var(--acc)">{{ t.ftPrivacy }}</a>
+      <span style="font-size:13px;color:var(--fg-3)">{{ t.ftNotAff }}</span>
+    </div>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:900}}">
+const RU = 0, EN = 1;
+const INVITE = "https://discord.com/oauth2/authorize?client_id=1517454018547417148&permissions=8&integration_type=0&scope=bot";
+
+const H = (ru,en) => ({t:"h", v:[ru,en]});
+const P = (ru,en) => ({t:"p", v:[ru,en]});
+const L = (ru,en) => ({t:"list", vv:[ru,en]});
+const S = (ru,en) => ({t:"steps", vv:[ru,en]});
+const C = (lru,len,lines) => ({t:"code", v:[lru,len], lines:lines});
+const N = (lru,len,ru,en) => ({t:"note", v:[lru,len], b:[ru,en]});
+const TB = (c1ru,c1en,c2ru,c2en,rows) => ({t:"table", c1:[c1ru,c1en], c2:[c2ru,c2en], rows:rows});
+
+const DOCS = [
+  {id:"getting-started",
+   title:["Быстрый старт","Quick start"],
+   h1:["Первый сервер за пять минут","Your first server in five minutes"],
+   lead:["Добавьте бота, войдите в панель, выберите сервер и разверните шаблон. Ниже — точная последовательность и что проверить на каждом шаге.","Add the bot, sign in to the dashboard, pick a server and deploy a template. Below is the exact sequence and what to check at every step."],
+   meta:[["5 минут","Бесплатно","Нужны права администратора"],["5 minutes","Free","Administrator rights required"]],
+   blocks:[
+     H("Порядок действий","The sequence"),
+     S([
+       {n:"01", title:"Добавьте бота на сервер", body:"Откройте ссылку авторизации и выберите сервер, где у вас есть право «Управление сервером». Разрешения запрашиваются сразу — не снимайте их, иначе часть модулей не сможет создать каналы."},
+       {n:"02", title:"Войдите в панель через Discord", body:"Панель покажет список серверов, где бот установлен и у вас достаточно прав. Серверы без бота помечены отдельно."},
+       {n:"03", title:"Выберите сервер", body:"Все настройки, trial и ключ привязываются к конкретному серверу. Смена сервера в панели не переносит Premium."},
+       {n:"04", title:"Разверните шаблон", body:"Введите команду !setup с нужным шаблоном в любом канале, где бот видит сообщения. Бот создаст категории, каналы и роли и вернёт отчёт о применении."}
+     ],[
+       {n:"01", title:"Add the bot to your server", body:"Open the authorisation link and pick a server where you have the Manage Server right. Permissions are requested up front — do not uncheck them, or some modules will fail to create channels."},
+       {n:"02", title:"Sign in to the dashboard with Discord", body:"The dashboard lists the servers where the bot is installed and you have enough rights. Servers without the bot are marked separately."},
+       {n:"03", title:"Pick a server", body:"All settings, the trial and the key bind to one specific server. Switching servers in the dashboard does not move Premium."},
+       {n:"04", title:"Deploy a template", body:"Run !setup with the template name in any channel the bot can read. It creates categories, channels and roles and returns an apply report."}
+     ]),
+     H("Проверка после установки","Post-install checklist"),
+     L([
+       "Роль бота должна находиться выше ролей, которые он выдаёт — иначе выдача не сработает.",
+       "У бота должно быть право на просмотр канала, где вы вводите команды.",
+       "После !setup сверьте отчёт: он перечисляет созданное и пропущенное с причиной.",
+       "Если что-то не создалось, повторите применение — бот не создаёт дубликаты."
+     ],[
+       "The bot role must sit above the roles it assigns, otherwise assignment fails.",
+       "The bot needs permission to view the channel where you type commands.",
+       "After !setup read the report: it lists what was created and what was skipped, with a reason.",
+       "If something was missed, apply again — the bot never creates duplicates."
+     ]),
+     C("Команды старта","Starter commands",["!setup minecraft","!setup community","/referral info"]),
+     N("Права важнее скорости","Permissions beat speed",
+       "Если снять часть разрешений при авторизации, модули сохранятся, но применение вернёт ошибку с точной причиной. Права можно выдать позже и повторить операцию.",
+       "If you uncheck some permissions during authorisation the modules still save, but applying returns an error with the exact reason. You can grant the rights later and retry.")
+   ]},
+
+  {id:"templates",
+   title:["Шаблоны и Studio","Templates & Studio"],
+   h1:["Как выбрать архитектуру и сохранить свою","How to pick an architecture and save your own"],
+   lead:["Шаблон — это готовая структура категорий, каналов, ролей и прав. Studio позволяет собрать свою и разворачивать её на любом своём сервере.","A template is a ready structure of categories, channels, roles and permissions. Studio lets you build your own and deploy it on any of your servers."],
+   meta:[["16 шаблонов","Studio — Premium","Без дубликатов"],["16 templates","Studio — Premium","No duplicates"]],
+   blocks:[
+     H("Как выбрать шаблон","Choosing a template"),
+     P("Сравнивайте по трём признакам: назначение сообщества, масштаб структуры и состав ролей. Расширенные шаблоны создают больше каналов и ролевую иерархию, средние — компактную базу, которую проще расширять вручную.",
+       "Compare three things: the purpose of the community, the scale of the structure and the set of roles. Advanced templates create more channels and a role hierarchy; medium ones give a compact base that is easier to extend by hand."),
+     TB("Шаблон","Template","Когда подходит","When it fits",[
+       {k:"community", v:["Клуб, проект или дружеское сообщество без игровой специфики","A club, project or friendly community with no game specifics"]},
+       {k:"minecraft", v:["SMP, мини-игры или проект с новостями, торговлей и поиском команды","An SMP, mini-games or a project with news, trading and team search"]},
+       {k:"cs2", v:["Соревновательный состав: праки, турниры, лобби 5×5, торговля","A competitive roster: practice, tournaments, 5v5 lobbies, trading"]},
+       {k:"gta", v:["RolePlay с государственными фракциями, криминалом и бизнесом","RolePlay with state factions, crime and business"]},
+       {k:"shop", v:["Витрина товаров и услуг с отзывами и приватной поддержкой","A showcase of goods and services with reviews and private support"]}
+     ]),
+     H("Развёртывание","Deployment"),
+     S([
+       {n:"01", title:"Проверьте текущую структуру", body:"Бот дополняет сервер, а не переписывает его. Существующие каналы с совпадающими именами используются повторно."},
+       {n:"02", title:"Введите команду", body:"!setup и имя шаблона. Бот выполняет операции очередью и отчитывается по каждой."},
+       {n:"03", title:"Сверьте отчёт", body:"В отчёте видно, что создано, что пропущено и почему. Повторное применение безопасно."}
+     ],[
+       {n:"01", title:"Review the current structure", body:"The bot extends your server rather than rewriting it. Existing channels with matching names are reused."},
+       {n:"02", title:"Run the command", body:"!setup plus the template name. The bot processes operations as a queue and reports on each one."},
+       {n:"03", title:"Read the report", body:"The report shows what was created, what was skipped and why. Applying again is safe."}
+     ]),
+     H("Свой шаблон в Studio","Your own template in Studio"),
+     L([
+       "Соберите структуру категорий и каналов и задайте роли и права доступа.",
+       "Сохраните её как собственный шаблон — он остаётся в вашем аккаунте.",
+       "Разворачивайте на любом сервере, где установлен бот и есть права.",
+       "Изменения в шаблоне не меняют уже развёрнутые серверы автоматически."
+     ],[
+       "Build the structure of categories and channels and set roles and permissions.",
+       "Save it as your own template — it stays in your account.",
+       "Deploy it on any server where the bot is installed and you have rights.",
+       "Editing a template does not retroactively change servers you already deployed."
+     ]),
+     N("Ничего не удаляется","Nothing is deleted",
+       "Ни !setup, ни развёртывание своего шаблона не удаляют существующие каналы, роли и сообщения. Бот только создаёт недостающее.",
+       "Neither !setup nor deploying your own template deletes existing channels, roles or messages. The bot only creates what is missing.")
+   ]},
+
+  {id:"dashboard-workflow",
+   title:["Сохранить и применить","Save and apply"],
+   h1:["Черновик, очередь и подтверждение","Draft, queue and confirmation"],
+   lead:["Панель разделяет два состояния: сохранённый черновик и фактически применённая в Discord конфигурация. Это позволяет видеть реальный результат, а не факт нажатия кнопки.","The dashboard separates two states: a saved draft and the configuration actually applied in Discord. That way you see the real result, not just the fact you pressed a button."],
+   meta:[["Все тарифы","Повтор задачи","Причина ошибки"],["All tiers","Task retry","Error reason"]],
+   blocks:[
+     H("Три состояния настройки","Configuration states"),
+     TB("Состояние","State","Что это значит","What it means",[
+       {k:"draft", v:["Настройки сохранены на сервере G-SERVER, но в Discord ещё не отправлены","Settings are saved on the G-SERVER side but not sent to Discord yet"]},
+       {k:"queued", v:["Задача принята, worker вот-вот её заберёт или уже выполняет","The task is accepted; the worker is about to pick it up or already running it"]},
+       {k:"applied", v:["Discord подтвердил операцию, запись появилась в журнале действий","Discord confirmed the operation and a record appeared in the action log"]},
+       {k:"error", v:["Операция не выполнена; указана точная причина и номер попытки","The operation failed; the exact reason and the retry number are shown"]}
+     ]),
+     H("Как применяется конфигурация","How configuration is applied"),
+     S([
+       {n:"01", title:"Сохранение черновика", body:"Панель валидирует значения и сохраняет их. На этом шаге в Discord ничего не меняется."},
+       {n:"02", title:"Постановка в очередь", body:"Нажатие «Применить» создаёт операцию с request ID. По нему можно найти операцию в журнале."},
+       {n:"03", title:"Выполнение воркером", body:"Worker берёт задачу и удерживает lease, продлевая его heartbeat-сообщениями. Если процесс упадёт, lease истечёт и задача вернётся в очередь."},
+       {n:"04", title:"Подтверждение", body:"После ответа Discord статус меняется на «Применено» и в журнал попадает запись с результатом."}
+     ],[
+       {n:"01", title:"Saving the draft", body:"The dashboard validates the values and stores them. Nothing changes in Discord at this step."},
+       {n:"02", title:"Queueing", body:"Pressing Apply creates an operation with a request ID, which you can use to find it in the log."},
+       {n:"03", title:"Worker execution", body:"The worker takes the task and holds a lease, extending it with heartbeat messages. If the process dies the lease expires and the task returns to the queue."},
+       {n:"04", title:"Confirmation", body:"Once Discord responds the status becomes Applied and a record with the result lands in the log."}
+     ]),
+     H("Если операция не прошла","If an operation fails"),
+     L([
+       "Проверьте позицию роли бота — она должна быть выше выдаваемых ролей.",
+       "Убедитесь, что у бота есть право на управление каналами и ролями.",
+       "Повторите задачу из журнала — идемпотентность гарантирует отсутствие дубликатов.",
+       "Сохраните request ID: по нему поддержка найдёт операцию быстрее всего."
+     ],[
+       "Check the bot role position — it must be above the roles it assigns.",
+       "Make sure the bot may manage channels and roles.",
+       "Retry the task from the log — idempotency guarantees no duplicates.",
+       "Keep the request ID: it is the fastest way for support to find the operation."
+     ]),
+     N("Три попытки","Three attempts",
+       "Каждая операция выполняется до трёх раз. После третьей неудачи статус фиксируется как ошибка с сохранённой причиной, а не молча сбрасывается.",
+       "Every operation runs up to three times. After the third failure the status is recorded as an error with the stored reason instead of being silently dropped.")
+   ]},
+
+  {id:"autoresponder",
+   title:["Настройка автоответов","Auto-responder setup"],
+   h1:["Один ответ на список формулировок","One answer for a list of wordings"],
+   lead:["Автоответчик объединяет похожие вопросы в группу и отвечает на любую из фраз одним сообщением. Каждую фразу можно отключить или удалить, не переписывая ответ.","The auto-responder groups similar questions and answers any of the phrases with a single message. Each phrase can be muted or removed without rewriting the answer."],
+   meta:[["Premium","До 25 фраз","Кулдаун"],["Premium","Up to 25 phrases","Cooldown"]],
+   blocks:[
+     H("Как собрать группу","Building a group"),
+     S([
+       {n:"01", title:"Создайте группу", body:"Дайте ей понятное имя — оно видно только в панели и нужно для навигации."},
+       {n:"02", title:"Добавьте фразы", body:"Вставьте список через запятую или с новой строки — панель разберёт его на отдельные фразы. Лимит — 25 на группу."},
+       {n:"03", title:"Напишите ответ", body:"Один текст на всю группу. Меняется в одном месте — применяется ко всем фразам сразу."},
+       {n:"04", title:"Выберите канал и кулдаун", body:"Ограничьте область действия каналом и задайте паузу между ответами, чтобы бот не флудил."}
+     ],[
+       {n:"01", title:"Create a group", body:"Give it a clear name — it is only visible in the dashboard and helps you navigate."},
+       {n:"02", title:"Add phrases", body:"Paste a list separated by commas or new lines and the dashboard splits it into phrases. The limit is 25 per group."},
+       {n:"03", title:"Write the answer", body:"One text for the whole group. Edit it in one place and it applies to every phrase at once."},
+       {n:"04", title:"Pick a channel and cooldown", body:"Limit the scope to a channel and set a pause between answers so the bot does not spam."}
+     ]),
+     H("Режимы совпадения","Match modes"),
+     TB("Режим","Mode","Поведение","Behaviour",[
+       {k:"exact", v:["Ответ срабатывает, только если сообщение полностью совпадает с фразой","The answer fires only if the message matches the phrase completely"]},
+       {k:"partial", v:["Ответ срабатывает, если фраза встречается внутри сообщения","The answer fires if the phrase appears anywhere inside the message"]}
+     ]),
+     H("Управление фразами","Managing phrases"),
+     L([
+       "Переключатель есть у каждой фразы и у всей группы целиком.",
+       "Отключённая фраза сохраняется — её можно вернуть в любой момент.",
+       "Удаление фразы не затрагивает остальные и не меняет общий ответ.",
+       "После изменений нажмите «Применить» — статус покажет подтверждение."
+     ],[
+       "There is a toggle for every phrase and for the whole group.",
+       "A muted phrase is kept — you can bring it back at any time.",
+       "Deleting a phrase does not affect the others or change the shared answer.",
+       "After editing press Apply — the status will show the confirmation."
+     ]),
+     C("Пример группы","Example group",["phrases: цена, тарифы, как купить Premium","mode: partial","channel: #вопросы-ответы","cooldown: 30s"]),
+     N("Проверяйте в канале","Test it in the channel",
+       "После применения отправьте одну из фраз в выбранный канал. Если ответа нет — проверьте, видит ли бот канал и не активен ли кулдаун.",
+       "After applying, send one of the phrases in the selected channel. If there is no answer, check that the bot can see the channel and that the cooldown is not active.")
+   ]},
+
+  {id:"sync-health",
+   title:["Статус и синхронизация","Status & sync"],
+   h1:["Проверяемые сигналы вместо декоративного uptime","Verifiable signals instead of a decorative uptime"],
+   lead:["Панель показывает не «всё хорошо», а конкретные измеримые сигналы: heartbeat воркера, длину очереди, число попыток и подтверждение от Discord.","The dashboard does not say “all good” — it shows concrete measurable signals: worker heartbeat, queue length, retry count and confirmation from Discord."],
+   meta:[["Все тарифы","Heartbeat","Журналы — Premium"],["All tiers","Heartbeat","Logs — Premium"]],
+   blocks:[
+     H("Какие сигналы видны","Which signals you see"),
+     TB("Сигнал","Signal","Что означает","What it means",[
+       {k:"heartbeat", v:["Время последнего сообщения воркера; растущее значение означает потерю связи","Time since the worker last checked in; a growing value means lost connection"]},
+       {k:"queue", v:["Сколько операций ожидает выполнения прямо сейчас","How many operations are waiting right now"]},
+       {k:"attempt", v:["Номер текущей попытки для операции, максимум три","The current attempt number for an operation, three at most"]},
+       {k:"request ID", v:["Идентификатор операции для поиска в журнале и обращения в поддержку","The operation identifier for finding it in the log and contacting support"]}
+     ]),
+     H("Как читать статус","Reading the status"),
+     L([
+       "Heartbeat в пределах нескольких секунд — worker жив и держит lease.",
+       "Растущая очередь при живом heartbeat означает нагрузку, а не сбой.",
+       "Отсутствие heartbeat при непустой очереди — задачи вернутся после истечения lease.",
+       "Статус «Применено» ставится только после ответа Discord, не после сохранения."
+     ],[
+       "A heartbeat within a few seconds means the worker is alive and holding the lease.",
+       "A growing queue with a live heartbeat means load, not a failure.",
+       "No heartbeat with a non-empty queue means tasks will return once the lease expires.",
+       "The Applied status is only set after Discord responds, never after saving."
+     ]),
+     N("Почему это важно","Why this matters",
+       "Декоративный индикатор «online» ничего не гарантирует. Три измеримых сигнала — heartbeat, очередь и подтверждение — позволяют понять, где именно застряла операция.",
+       "A decorative “online” dot guarantees nothing. Three measurable signals — heartbeat, queue and confirmation — let you see exactly where an operation is stuck.")
+   ]},
+
+  {id:"operations-logs",
+   title:["Журналы и диагностика","Logs & diagnostics"],
+   h1:["Найти причину, а не догадываться","Find the cause instead of guessing"],
+   lead:["Журнал операций хранит запись по каждой задаче: что применялось, кем, когда, с каким результатом и по какой причине не удалось.","The operation log keeps a record for every task: what was applied, by whom, when, with what result and why it failed."],
+   meta:[["Premium","Request ID","Повтор задачи"],["Premium","Request ID","Task retry"]],
+   blocks:[
+     H("Что записывается","What is recorded"),
+     L([
+       "Тип операции и затронутый модуль или ресурс.",
+       "Время постановки в очередь и время подтверждения.",
+       "Номер попытки и итоговый результат.",
+       "Точная причина ошибки в формулировке Discord."
+     ],[
+       "The operation type and the module or resource affected.",
+       "The time it was queued and the time it was confirmed.",
+       "The attempt number and the final result.",
+       "The exact error reason in Discord's own wording."
+     ]),
+     H("Типичные причины ошибок","Common error causes"),
+     TB("Причина","Cause","Что сделать","What to do",[
+       {k:"Missing Permissions", v:["Выдать боту право на управление каналами или ролями","Grant the bot permission to manage channels or roles"]},
+       {k:"Role hierarchy", v:["Поднять роль бота выше ролей, которые он выдаёт","Move the bot role above the roles it assigns"]},
+       {k:"Unknown Channel", v:["Канал удалён вручную — повторите применение, бот создаст его заново","The channel was deleted manually — apply again and the bot recreates it"]},
+       {k:"Rate limited", v:["Ничего: операция вернётся в очередь и выполнится повторно","Nothing: the operation returns to the queue and runs again"]}
+     ]),
+     H("Порядок диагностики","Diagnostic order"),
+     S([
+       {n:"01", title:"Найдите операцию по request ID", body:"Он отображается рядом со статусом применения и в отчёте бота."},
+       {n:"02", title:"Прочитайте причину", body:"Формулировка приходит от Discord и указывает конкретное ограничение, а не общий сбой."},
+       {n:"03", title:"Устраните причину и повторите", body:"Повтор безопасен: операции идемпотентны и не создают дубликатов."}
+     ],[
+       {n:"01", title:"Find the operation by request ID", body:"It is shown next to the apply status and in the bot report."},
+       {n:"02", title:"Read the reason", body:"The wording comes from Discord and names a specific restriction, not a generic failure."},
+       {n:"03", title:"Fix the cause and retry", body:"Retrying is safe: operations are idempotent and create no duplicates."}
+     ]),
+     N("Что не логируется","What is not logged",
+       "Журнал не хранит содержимое сообщений участников. Записываются только операции конфигурации и их результат.",
+       "The log does not store the content of member messages. Only configuration operations and their results are recorded.")
+   ]}
+];
+
+const T = {
+  navTemplates:["Шаблоны","Templates"], navPricing:["Цены","Pricing"], navDashboard:["Панель","Dashboard"],
+  addBot:["Добавить бота","Add the bot"],
+  guides:["Руководства","Guides"], links:["Ссылки","Links"], onPage:["На странице","On this page"],
+  crumb:["Документация","Documentation"],
+  linkTpl:["Каталог шаблонов","Template catalogue"], linkPricing:["Сравнение тарифов","Tier comparison"],
+  linkDash:["Панель управления","Dashboard"],
+  helpT:["Нужна помощь?","Need help?"],
+  helpD:["Создайте тикет на своём сервере или напишите в поддержку.","Open a ticket on your server or contact support."],
+  ftCopy:["© 2026 G-SERVER. Все права защищены.","© 2026 G-SERVER. All rights reserved."],
+  ftTos:["Условия","Terms"], ftPrivacy:["Конфиденциальность","Privacy"],
+  ftNotAff:["Не связано с Discord Inc.","Not affiliated with Discord Inc."]
+};
+
+class Component extends DCLogic {
+  state = {theme:"dark", lang:"ru", menuOpen:false, sec:0};
+
+  componentDidMount() {
+    let t = "dark", l = "ru";
+    try {
+      t = localStorage.getItem("gs-theme-a") || "dark";
+      l = localStorage.getItem("gs-lang-a") || "ru";
+    } catch(e) {}
+    this.setState({theme:t, lang:l});
+    document.documentElement.dataset.theme = t;
+    document.documentElement.lang = l;
+    const hash = (location.hash || "").replace("#","");
+    const k = DOCS.findIndex(d => d.id === hash);
+    if (k >= 0) this.setState({sec:k});
+  }
+  setTheme(t) {
+    document.documentElement.dataset.theme = t;
+    try { localStorage.setItem("gs-theme-a", t); } catch(e) {}
+    this.setState({theme:t});
+  }
+  setLang(l) {
+    document.documentElement.lang = l;
+    try { localStorage.setItem("gs-lang-a", l); } catch(e) {}
+    this.setState({lang:l});
+  }
+
+  renderVals() {
+    const s = this.state;
+    const dark = s.theme === "dark";
+    const i = s.lang === "en" ? EN : RU;
+    const tr = {};
+    for (const k in T) tr[k] = T[k][i];
+
+    const lb = "padding:5px 9px;border-radius:6px;font-family:'JetBrains Mono';font-size:11px;font-weight:500;transition:all .16s ease;";
+    const on = lb+"background:var(--acc);color:var(--acc-ink)";
+    const off = lb+"background:transparent;color:var(--fg-3)";
+
+    const nav = DOCS.map((d,k) => {
+      const a = s.sec === k;
+      return {
+        title:d.title[i],
+        bg: a ? "var(--acc-soft)" : "transparent",
+        bar: a ? "var(--acc)" : "var(--surf-3)",
+        color: a ? "var(--acc)" : "var(--fg-2)",
+        pick: () => this.setState({sec:k}),
+        pickClose: () => this.setState({sec:k, menuOpen:false})
+      };
+    });
+
+    const d = DOCS[s.sec];
+    const slug = (x) => x.toLowerCase().replace(/[^a-zа-я0-9]+/g,"-").replace(/^-|-$/g,"");
+    const blocks = d.blocks.map((b,k) => {
+      const head = b.t === "h";
+      return {
+        anchor: head ? "h-"+s.sec+"-"+slug(b.v[i]) : "b-"+s.sec+"-"+k,
+        isHeading: head, isText: b.t==="p", isSteps: b.t==="steps",
+        isList: b.t==="list", isCode: b.t==="code", isNote: b.t==="note", isTable: b.t==="table",
+        text: b.t==="note" ? b.b[i] : (b.v ? b.v[i] : ""),
+        label: (b.t==="code"||b.t==="note") ? b.v[i] : "",
+        items: b.t==="steps" ? b.vv[i] : [],
+        lines: b.t==="list" ? b.vv[i] : (b.t==="code" ? b.lines : []),
+        col1: b.t==="table" ? b.c1[i] : "", col2: b.t==="table" ? b.c2[i] : "",
+        rows: b.t==="table" ? b.rows.map(r => ({k:r.k, v:r.v[i]})) : []
+      };
+    });
+    const toc = d.blocks.filter(b => b.t === "h").map(b => ({text:b.v[i], href:"#h-"+s.sec+"-"+slug(b.v[i])}));
+
+    const prev = (s.sec-1+DOCS.length)%DOCS.length;
+    const next = (s.sec+1)%DOCS.length;
+
+    return {
+      t: tr, inviteUrl: INVITE,
+      isDark:dark, isLight:!dark,
+      toggleTheme: () => this.setTheme(dark ? "light" : "dark"),
+      setRu: () => this.setLang("ru"), setEn: () => this.setLang("en"),
+      langRuStyle: s.lang==="ru" ? on : off, langEnStyle: s.lang==="en" ? on : off,
+      menuOpen: s.menuOpen,
+      burgerPath: s.menuOpen ? "M6 6l12 12M18 6L6 18" : "M4 7h16M4 12h16M4 17h16",
+      toggleMenu: () => this.setState(st => ({menuOpen: !st.menuOpen})),
+      nav, toc,
+      cur: {title:d.title[i], h1:d.h1[i], lead:d.lead[i], meta:d.meta[i], blocks},
+      prevTitle: DOCS[prev].title[i], nextTitle: DOCS[next].title[i],
+      goPrev: () => this.setState({sec:prev}), goNext: () => this.setState({sec:next})
+    };
+  }
+}
+</script>
+</body>
+</html>

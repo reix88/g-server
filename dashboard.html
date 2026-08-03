@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  :root{
+    --bg:#08080a; --bg-2:#0c0c0f;
+    --surf:#111114; --surf-2:#17171c; --surf-3:#1e1e24;
+    --line:rgba(255,255,255,.09); --line-2:rgba(255,255,255,.17);
+    --fg:#f5f4f2; --fg-2:#a5a4a0; --fg-3:#6d6c68;
+    --acc:#ff9c33; --acc-2:#ffbc70; --acc-ink:#150c02; --acc-soft:rgba(255,156,51,.13); --acc-glow:rgba(255,156,51,.34);
+    --ok:#54d98c; --ok-soft:rgba(84,217,140,.14);
+    --warn:#ffd166; --warn-soft:rgba(255,209,102,.12);
+    --err:#ff6b6b; --err-soft:rgba(255,107,107,.12);
+    --shadow:0 24px 50px -24px rgba(0,0,0,.8);
+    --shell:250px minmax(0,1fr);
+    --aside:flex; --burger:none; --pad:26px;
+    --kpi:repeat(4,1fr); --main:minmax(0,1fr) 330px; --ar:minmax(0,1fr) minmax(0,1fr);
+    --modcols:40px minmax(0,1fr) 110px 86px; --modmin:auto;
+    --asidePos:sticky; --asideH:100vh;
+  }
+  html[data-theme="light"]{
+    --bg:#f6f4f0; --bg-2:#fffefc;
+    --surf:#ffffff; --surf-2:#f4f1ec; --surf-3:#eae6df;
+    --line:rgba(28,22,14,.11); --line-2:rgba(28,22,14,.2);
+    --fg:#18150f; --fg-2:#6a6459; --fg-3:#989286;
+    --acc:#c4620a; --acc-2:#e58412; --acc-ink:#fff8ef; --acc-soft:rgba(196,98,10,.1); --acc-glow:rgba(196,98,10,.22);
+    --ok:#1f9d55; --ok-soft:rgba(31,157,85,.12);
+    --warn:#9a6b00; --warn-soft:rgba(154,107,0,.1);
+    --err:#c0392b; --err-soft:rgba(192,57,43,.1);
+    --shadow:0 20px 44px -22px rgba(74,60,36,.25);
+  }
+  @media (max-width:1240px){ :root{--kpi:repeat(2,1fr); --main:minmax(0,1fr); --ar:minmax(0,1fr)} }
+  @media (max-width:900px){
+    :root{--shell:minmax(0,1fr); --aside:none; --burger:grid; --pad:16px;
+      --modcols:40px minmax(0,1fr) 92px; --modmin:520px; --asidePos:static; --asideH:auto}
+  }
+  @media (max-width:560px){ :root{--kpi:minmax(0,1fr)} }
+  body{background:var(--bg);color:var(--fg);font-family:'IBM Plex Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased;text-wrap:pretty}
+  a{color:var(--acc);text-decoration:none;transition:color .18s ease}
+  a:hover{color:var(--acc-2)}
+  h1,h2,h3,h4{margin:0;font-family:'Space Grotesk',sans-serif;letter-spacing:-.028em;line-height:1.1}
+  p{margin:0}
+  button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
+  ::selection{background:var(--acc);color:var(--acc-ink)}
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-track{background:var(--bg)}
+  ::-webkit-scrollbar-thumb{background:var(--surf-3);border-radius:9px;border:3px solid var(--bg)}
+  @keyframes gs-in{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+</style>
+</helmet>
+
+<div style="background:var(--bg);color:var(--fg);min-height:100vh;font-size:16px;line-height:1.5;display:grid;grid-template-columns:var(--shell)">
+
+  <aside style="display:var(--aside);border-right:1px solid var(--line);background:var(--bg-2);flex-direction:column;position:var(--asidePos);top:0;height:var(--asideH)">
+    <div style="padding:16px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:11px">
+      <span style="width:30px;height:30px;border-radius:9px;background:linear-gradient(148deg,var(--acc-2),var(--acc));display:grid;place-items:center;font-family:'Space Grotesk';font-weight:700;font-size:16px;color:var(--acc-ink);flex-shrink:0">G</span>
+      <span style="font-family:'Space Grotesk';font-weight:700;font-size:15px">G-SERVER</span>
+      <div style="flex:1"></div>
+      <div style="display:flex;align-items:center;gap:1px;padding:2px;border:1px solid var(--line);border-radius:7px">
+        <button onClick="{{ setRu }}" style="{{ langRuStyle }}">RU</button>
+        <button onClick="{{ setEn }}" style="{{ langEnStyle }}">EN</button>
+      </div>
+      <button onClick="{{ toggleTheme }}" style="width:28px;height:28px;border-radius:8px;display:grid;place-items:center;color:var(--fg-3);flex-shrink:0;transition:all .16s ease" style-hover="color:var(--acc);background:var(--surf-2)">
+        <sc-if value="{{ isDark }}" hint-placeholder-val="{{ true }}">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"></circle><path d="M12 2v2.4M12 19.6V22M2 12h2.4M19.6 12H22M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M19.1 4.9l-1.7 1.7M6.6 17.4l-1.7 1.7"></path></svg>
+        </sc-if>
+        <sc-if value="{{ isLight }}" hint-placeholder-val="{{ false }}">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20.5 14.8A8.6 8.6 0 1 1 9.2 3.5a6.9 6.9 0 0 0 11.3 11.3Z"></path></svg>
+        </sc-if>
+      </button>
+    </div>
+
+    <div style="padding:14px 14px 10px">
+      <div style="font-family:'JetBrains Mono';font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--fg-3);padding:0 4px">{{ t.server }}</div>
+      <button onClick="{{ cycleServer }}" style="width:100%;display:flex;align-items:center;gap:10px;margin-top:9px;padding:10px 11px;border:1px solid var(--line);border-radius:11px;background:var(--surf);text-align:left;transition:all .16s ease" style-hover="border-color:var(--line-2)">
+        <span style="width:28px;height:28px;border-radius:8px;background:var(--surf-3);display:grid;place-items:center;font-family:'Space Grotesk';font-weight:700;font-size:11px;color:var(--fg-2);flex-shrink:0">{{ srv.abbr }}</span>
+        <span style="min-width:0;flex:1">
+          <span style="display:block;font-family:'Space Grotesk';font-weight:600;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ srv.name }}</span>
+          <span style="display:block;font-family:'JetBrains Mono';font-size:10px;color:{{ srv.tierColor }};margin-top:2px">{{ srv.tier }}</span>
+        </span>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--fg-3)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M7 10l5 5 5-5"></path></svg>
+      </button>
+    </div>
+
+    <nav style="padding:8px 14px;display:flex;flex-direction:column;gap:2px;overflow-y:auto;flex:1">
+      <sc-for list="{{ nav }}" as="n" hint-placeholder-count="7">
+        <button onClick="{{ n.pick }}" style="display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:10px;text-align:left;background:{{ n.bg }};transition:background .16s ease" style-hover="background:var(--surf-2)">
+          <span style="width:3px;height:16px;border-radius:2px;background:{{ n.bar }};flex-shrink:0"></span>
+          <span style="flex:1;font-size:13.5px;font-weight:500;color:{{ n.color }}">{{ n.label }}</span>
+          <sc-if value="{{ n.isPrem }}" hint-placeholder-val="{{ false }}">
+            <span style="font-family:'JetBrains Mono';font-size:8.5px;letter-spacing:.06em;color:var(--acc)">PRO</span>
+          </sc-if>
+        </button>
+      </sc-for>
+    </nav>
+
+    <div style="padding:14px;border-top:1px solid var(--line)">
+      <div style="padding:13px 14px;border:1px solid var(--acc);border-radius:12px;background:var(--acc-soft)">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="font-family:'JetBrains Mono';font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--acc)">Trial</span>
+          <div style="flex:1"></div>
+          <span style="font-family:'Space Grotesk';font-weight:700;font-size:15px;color:var(--acc)">{{ trialLeft }}</span>
+        </div>
+        <div style="height:4px;border-radius:999px;background:var(--surf-3);margin-top:10px;overflow:hidden">
+          <div style="height:100%;border-radius:999px;background:var(--acc);width:60%"></div>
+        </div>
+        <a href="https://funpay.com/lots/offer?id=71342705" style="display:block;text-align:center;margin-top:11px;padding:9px;border-radius:9px;background:var(--acc);color:var(--acc-ink);font-size:12.5px;font-weight:600" style-hover="color:var(--acc-ink)">{{ t.activateKey }}</a>
+      </div>
+      <a href="./index.html" style="display:block;margin-top:12px;font-family:'JetBrains Mono';font-size:10.5px;color:var(--fg-3);text-align:center" style-hover="color:var(--acc)">{{ t.backToSite }}</a>
+    </div>
+  </aside>
+
+  <main style="min-width:0">
+    <div style="position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;padding:12px var(--pad);border-bottom:1px solid var(--line);background:var(--bg);flex-wrap:wrap">
+      <button onClick="{{ toggleMenu }}" style="display:var(--burger);width:36px;height:36px;border:1px solid var(--line);border-radius:10px;background:var(--surf);place-items:center;color:var(--fg);flex-shrink:0">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="{{ burgerPath }}"></path></svg>
+      </button>
+      <div style="min-width:0">
+        <h1 style="font-size:clamp(16px,2vw,19px);font-weight:600">{{ cur.label }}</h1>
+        <div style="font-size:12.5px;color:var(--fg-3);margin-top:3px">{{ cur.sub }}</div>
+      </div>
+      <div style="flex:1"></div>
+      <div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap">
+        <div style="display:flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surf)">
+          <span style="width:6px;height:6px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok);flex-shrink:0"></span>
+          <span style="font-family:'JetBrains Mono';font-size:11px;color:var(--fg-2)">worker · {{ hbAgo }}</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surf)">
+          <span style="font-family:'JetBrains Mono';font-size:11px;color:var(--fg-3)">{{ t.queue }}</span>
+          <span style="font-family:'JetBrains Mono';font-size:11px;color:var(--acc)">{{ queueLen }}</span>
+        </div>
+        <button onClick="{{ applyAll }}" style="display:flex;align-items:center;gap:9px;padding:9px 17px;border-radius:11px;font-size:13.5px;font-weight:600;background:{{ applyBg }};color:{{ applyColor }};border:1px solid {{ applyBorder }};transition:all .18s ease">{{ applyLabel }}</button>
+      </div>
+    </div>
+
+    <sc-if value="{{ menuOpen }}" hint-placeholder-val="{{ false }}">
+      <div style="border-bottom:1px solid var(--line);background:var(--bg-2);padding:14px var(--pad) 18px;animation:gs-in .2s ease both">
+        <button onClick="{{ cycleServer }}" style="width:100%;display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid var(--line);border-radius:11px;background:var(--surf);text-align:left">
+          <span style="width:28px;height:28px;border-radius:8px;background:var(--surf-3);display:grid;place-items:center;font-family:'Space Grotesk';font-weight:700;font-size:11px;color:var(--fg-2);flex-shrink:0">{{ srv.abbr }}</span>
+          <span style="min-width:0;flex:1">
+            <span style="display:block;font-family:'Space Grotesk';font-weight:600;font-size:14px">{{ srv.name }}</span>
+            <span style="display:block;font-family:'JetBrains Mono';font-size:10px;color:{{ srv.tierColor }};margin-top:2px">{{ srv.tier }}</span>
+          </span>
+        </button>
+        <div style="display:flex;flex-direction:column;gap:2px;margin-top:12px">
+          <sc-for list="{{ nav }}" as="n" hint-placeholder-count="7">
+            <button onClick="{{ n.pickClose }}" style="display:flex;align-items:center;gap:11px;padding:11px;border-radius:10px;text-align:left;background:{{ n.bg }}">
+              <span style="width:3px;height:16px;border-radius:2px;background:{{ n.bar }};flex-shrink:0"></span>
+              <span style="flex:1;font-size:15px;font-weight:500;color:{{ n.color }}">{{ n.label }}</span>
+              <sc-if value="{{ n.isPrem }}" hint-placeholder-val="{{ false }}">
+                <span style="font-family:'JetBrains Mono';font-size:8.5px;color:var(--acc)">PRO</span>
+              </sc-if>
+            </button>
+          </sc-for>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;margin-top:14px">
+          <div style="display:flex;align-items:center;gap:1px;padding:3px;border:1px solid var(--line);border-radius:9px;background:var(--surf)">
+            <button onClick="{{ setRu }}" style="{{ langRuStyle }}">RU</button>
+            <button onClick="{{ setEn }}" style="{{ langEnStyle }}">EN</button>
+          </div>
+          <button onClick="{{ toggleTheme }}" style="width:33px;height:33px;border:1px solid var(--line);border-radius:9px;background:var(--surf);display:grid;place-items:center;color:var(--fg-2)">
+            <sc-if value="{{ isDark }}" hint-placeholder-val="{{ true }}">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"></circle><path d="M12 2v2.4M12 19.6V22M2 12h2.4M19.6 12H22"></path></svg>
+            </sc-if>
+            <sc-if value="{{ isLight }}" hint-placeholder-val="{{ false }}">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20.5 14.8A8.6 8.6 0 1 1 9.2 3.5a6.9 6.9 0 0 0 11.3 11.3Z"></path></svg>
+            </sc-if>
+          </button>
+          <div style="flex:1"></div>
+          <a href="./index.html" style="font-family:'JetBrains Mono';font-size:11px;color:var(--fg-3)">{{ t.backToSite }}</a>
+        </div>
+      </div>
+    </sc-if>
+
+    <div style="padding:20px var(--pad) 50px">
+
+      <div style="display:grid;grid-template-columns:var(--kpi);gap:14px">
+        <div style="border:1px solid var(--line);border-radius:14px;background:var(--surf);padding:17px 19px">
+          <div style="font-family:'JetBrains Mono';font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--fg-3)">{{ t.kpiMods }}</div>
+          <div style="display:flex;align-items:baseline;gap:8px;margin-top:11px">
+            <span style="font-family:'Space Grotesk';font-weight:700;font-size:30px;letter-spacing:-.03em">{{ enabledCount }}</span>
+            <span style="font-size:13px;color:var(--fg-3)">/ 12</span>
+          </div>
+        </div>
+        <div style="border:1px solid var(--line);border-radius:14px;background:var(--surf);padding:17px 19px">
+          <div style="font-family:'JetBrains Mono';font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--fg-3)">{{ t.kpiChans }}</div>
+          <div style="display:flex;align-items:baseline;gap:8px;margin-top:11px;flex-wrap:wrap">
+            <span style="font-family:'Space Grotesk';font-weight:700;font-size:30px;letter-spacing:-.03em">24</span>
+            <span style="font-size:13px;color:var(--ok)">{{ t.kpiNoDup }}</span>
+          </div>
+        </div>
+        <div style="border:1px solid var(--line);border-radius:14px;background:var(--surf);padding:17px 19px">
+          <div style="font-family:'JetBrains Mono';font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--fg-3)">{{ t.kpiConn }}</div>
+          <div style="display:flex;align-items:flex-end;gap:2.5px;height:32px;margin-top:9px">
+            <sc-for list="{{ beats }}" as="b" hint-placeholder-count="20">
+              <span style="flex:1;border-radius:2px;background:{{ b.color }};height:{{ b.h }};transition:height .4s ease,background .4s ease"></span>
+            </sc-for>
+          </div>
+        </div>
+        <div style="border:1px solid var(--line);border-radius:14px;background:var(--surf);padding:17px 19px">
+          <div style="font-family:'JetBrains Mono';font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--fg-3)">{{ t.kpiLast }}</div>
+          <div style="display:flex;align-items:center;gap:9px;margin-top:11px">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--ok)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M4 12.5l5.2 5.2L20 6.9"></path></svg>
+            <span style="font-family:'JetBrains Mono';font-size:12px;color:var(--fg-2)">{{ t.confirmed }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:var(--main);gap:16px;margin-top:16px;align-items:start">
+
+        <div style="border:1px solid var(--line);border-radius:16px;background:var(--surf);overflow:hidden">
+          <div style="display:flex;align-items:center;gap:10px;padding:14px 19px;border-bottom:1px solid var(--line);flex-wrap:wrap">
+            <span style="font-family:'Space Grotesk';font-weight:600;font-size:15px">{{ t.modules }}</span>
+            <div style="flex:1"></div>
+            <div style="display:flex;align-items:center;gap:1px;padding:3px;border:1px solid var(--line);border-radius:9px;background:var(--surf-2)">
+              <button onClick="{{ filterAll }}" style="{{ fAllStyle }}">{{ t.fAll }}</button>
+              <button onClick="{{ filterFree }}" style="{{ fFreeStyle }}">{{ t.fFree }}</button>
+              <button onClick="{{ filterPrem }}" style="{{ fPremStyle }}">Premium</button>
+            </div>
+          </div>
+          <div style="overflow-x:auto">
+            <div style="min-width:var(--modmin)">
+              <sc-for list="{{ modules }}" as="m" hint-placeholder-count="12">
+                <div style="display:grid;grid-template-columns:var(--modcols);gap:14px;align-items:center;padding:14px 19px;border-bottom:1px solid var(--line);animation:gs-in .2s ease both;transition:background .16s ease" style-hover="background:var(--surf-2)">
+                  <button onClick="{{ m.toggle }}" style="width:38px;height:22px;border-radius:999px;position:relative;background:{{ m.trackBg }};transition:background .2s ease;flex-shrink:0">
+                    <span style="position:absolute;top:3px;left:{{ m.knobLeft }};width:16px;height:16px;border-radius:50%;background:{{ m.knobBg }};transition:left .2s cubic-bezier(.4,1.4,.5,1)"></span>
+                  </button>
+                  <div style="min-width:0">
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                      <span style="font-family:'Space Grotesk';font-weight:600;font-size:14.5px;color:{{ m.titleColor }}">{{ m.name }}</span>
+                      <span style="padding:2px 7px;border-radius:5px;font-family:'JetBrains Mono';font-size:9px;background:{{ m.tierBg }};color:{{ m.tierColor }}">{{ m.tier }}</span>
+                    </div>
+                    <div style="font-size:12.5px;color:var(--fg-3);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ m.desc }}</div>
+                  </div>
+                  <span style="display:flex;align-items:center;gap:7px;font-family:'JetBrains Mono';font-size:11px;color:{{ m.stColor }}">
+                    <span style="width:6px;height:6px;border-radius:50%;background:{{ m.stColor }};flex-shrink:0"></span>{{ m.status }}
+                  </span>
+                  <button onClick="{{ m.open }}" style="padding:6px 11px;border:1px solid var(--line);border-radius:8px;font-size:12.5px;color:var(--fg-2);white-space:nowrap;transition:all .16s ease" style-hover="border-color:var(--acc);color:var(--acc)">{{ t.configure }}</button>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div style="border:1px solid var(--line);border-radius:16px;background:var(--surf);overflow:hidden">
+            <div style="padding:14px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:9px;flex-wrap:wrap">
+              <span style="font-family:'Space Grotesk';font-weight:600;font-size:14.5px">{{ t.logTitle }}</span>
+              <div style="flex:1"></div>
+              <span style="font-family:'JetBrains Mono';font-size:10px;color:var(--fg-3)">req {{ reqId }}</span>
+            </div>
+            <sc-for list="{{ logs }}" as="l" hint-placeholder-count="6">
+              <div style="display:grid;grid-template-columns:14px minmax(0,1fr);gap:11px;padding:12px 18px;border-bottom:1px solid var(--line);animation:gs-in .2s ease both">
+                <span style="width:7px;height:7px;border-radius:50%;background:{{ l.dot }};margin-top:6px"></span>
+                <div style="min-width:0">
+                  <div style="font-size:13.5px;color:var(--fg);line-height:1.45">{{ l.text }}</div>
+                  <div style="display:flex;align-items:center;gap:9px;margin-top:4px;flex-wrap:wrap">
+                    <span style="font-family:'JetBrains Mono';font-size:10px;color:var(--fg-3)">{{ l.time }}</span>
+                    <span style="font-family:'JetBrains Mono';font-size:10px;color:{{ l.dot }}">{{ l.state }}</span>
+                    <sc-if value="{{ l.hasRetry }}" hint-placeholder-val="{{ false }}">
+                      <span style="font-family:'JetBrains Mono';font-size:10px;color:var(--fg-3)">{{ t.attempt }} {{ l.retry }}/3</span>
+                    </sc-if>
+                  </div>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+
+          <div style="border:1px solid var(--line);border-radius:16px;background:var(--surf);padding:18px">
+            <div style="font-family:'JetBrains Mono';font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--fg-3)">{{ t.perms }}</div>
+            <div style="display:flex;flex-direction:column;gap:10px;margin-top:13px">
+              <sc-for list="{{ perms }}" as="p" hint-placeholder-count="4">
+                <div style="display:flex;align-items:center;gap:10px">
+                  <span style="width:16px;height:16px;border-radius:5px;background:{{ p.bg }};display:grid;place-items:center;flex-shrink:0">
+                    <span style="font-family:'JetBrains Mono';font-size:10px;font-weight:700;color:{{ p.color }}">{{ p.mark }}</span>
+                  </span>
+                  <span style="flex:1;font-size:13.5px;color:var(--fg-2)">{{ p.name }}</span>
+                </div>
+              </sc-for>
+            </div>
+            <a href="./docs.html#operations-logs" style="display:block;margin-top:15px;font-size:12.5px">{{ t.permsLink }}</a>
+          </div>
+
+          <div style="border:1px solid var(--line);border-radius:16px;background:var(--surf);padding:18px">
+            <div style="font-family:'JetBrains Mono';font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--fg-3)">{{ t.quickCmds }}</div>
+            <div style="display:flex;flex-direction:column;gap:8px;margin-top:13px">
+              <sc-for list="{{ commands }}" as="c" hint-placeholder-count="4">
+                <button onClick="{{ c.copy }}" style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;text-align:left;transition:all .16s ease" style-hover="border-color:var(--acc)">
+                  <span style="flex:1;min-width:0;font-family:'JetBrains Mono';font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><span style="color:var(--acc)">{{ c.head }}</span> <span style="color:var(--fg-2)">{{ c.tail }}</span></span>
+                  <span style="font-family:'JetBrains Mono';font-size:9.5px;color:{{ c.hintColor }};white-space:nowrap">{{ c.hint }}</span>
+                </button>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:16px;border:1px solid var(--line);border-radius:16px;background:var(--surf);overflow:hidden">
+        <div style="display:flex;align-items:center;gap:10px;padding:14px 19px;border-bottom:1px solid var(--line);flex-wrap:wrap">
+          <span style="font-family:'Space Grotesk';font-weight:600;font-size:15px">{{ t.arTitle }}</span>
+          <span style="padding:2px 8px;border-radius:5px;background:var(--acc-soft);font-family:'JetBrains Mono';font-size:9px;color:var(--acc)">Premium</span>
+          <div style="flex:1"></div>
+          <span style="display:flex;align-items:center;gap:7px;font-family:'JetBrains Mono';font-size:11px;color:{{ savedColor }}">
+            <span style="width:6px;height:6px;border-radius:50%;background:{{ savedColor }};flex-shrink:0"></span>{{ savedLabel }}
+          </span>
+        </div>
+        <div style="display:grid;grid-template-columns:var(--ar)">
+          <div style="padding:19px;border-bottom:1px solid var(--line)">
+            <div style="font-family:'JetBrains Mono';font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--fg-3)">{{ t.arPhrases }} · {{ phraseCount }}/25</div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">
+              <sc-for list="{{ phrases }}" as="p" hint-placeholder-count="3">
+                <span style="display:flex;align-items:center;gap:8px;padding:6px 8px 6px 11px;border:1px solid var(--line-2);border-radius:999px;background:var(--surf-2);font-size:13px;animation:gs-in .2s ease both">
+                  {{ p.text }}
+                  <button onClick="{{ p.remove }}" style="width:15px;height:15px;border-radius:50%;display:grid;place-items:center;background:var(--surf-3);color:var(--fg-3);font-size:10.5px;line-height:1;flex-shrink:0" style-hover="background:var(--acc);color:var(--acc-ink)">×</button>
+                </span>
+              </sc-for>
+              <button onClick="{{ addPhrase }}" style="padding:6px 12px;border:1px dashed var(--line-2);border-radius:999px;font-size:13px;color:var(--fg-3)" style-hover="border-color:var(--acc);color:var(--acc)">{{ t.arAdd }}</button>
+            </div>
+            <div style="display:flex;gap:16px;margin-top:20px;flex-wrap:wrap">
+              <div>
+                <div style="font-family:'JetBrains Mono';font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--fg-3)">{{ t.arMatch }}</div>
+                <div style="display:flex;align-items:center;gap:1px;padding:3px;border:1px solid var(--line);border-radius:9px;background:var(--surf-2);margin-top:9px">
+                  <button onClick="{{ setExact }}" style="{{ exactStyle }}">{{ t.arExact }}</button>
+                  <button onClick="{{ setPartial }}" style="{{ partialStyle }}">{{ t.arPartial }}</button>
+                </div>
+              </div>
+              <div>
+                <div style="font-family:'JetBrains Mono';font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--fg-3)">{{ t.arCooldown }}</div>
+                <div style="display:flex;align-items:center;gap:10px;margin-top:9px">
+                  <button onClick="{{ decCd }}" style="width:28px;height:28px;border:1px solid var(--line);border-radius:8px;color:var(--fg-2);font-size:15px;line-height:1;flex-shrink:0" style-hover="border-color:var(--acc);color:var(--acc)">−</button>
+                  <span style="font-family:'JetBrains Mono';font-size:13px;min-width:38px;text-align:center">{{ cooldown }}s</span>
+                  <button onClick="{{ incCd }}" style="width:28px;height:28px;border:1px solid var(--line);border-radius:8px;color:var(--fg-2);font-size:15px;line-height:1;flex-shrink:0" style-hover="border-color:var(--acc);color:var(--acc)">+</button>
+                </div>
+              </div>
+              <div>
+                <div style="font-family:'JetBrains Mono';font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--fg-3)">{{ t.arChannel }}</div>
+                <div style="margin-top:9px;padding:6px 12px;border:1px solid var(--line);border-radius:9px;font-family:'JetBrains Mono';font-size:12.5px;color:var(--fg-2)">{{ t.arChannelName }}</div>
+              </div>
+            </div>
+          </div>
+          <div style="padding:19px">
+            <div style="font-family:'JetBrains Mono';font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--fg-3)">{{ t.arPreview }}</div>
+            <div style="margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--bg-2)">
+              <div style="display:flex;gap:11px">
+                <span style="width:30px;height:30px;border-radius:50%;background:var(--surf-3);flex-shrink:0"></span>
+                <div style="min-width:0">
+                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                    <span style="font-size:13.5px;font-weight:600">{{ t.arMember }}</span>
+                    <span style="font-family:'JetBrains Mono';font-size:10px;color:var(--fg-3)">{{ t.arToday }}</span>
+                  </div>
+                  <div style="font-size:14px;color:var(--fg-2);margin-top:3px">{{ previewQuestion }}</div>
+                </div>
+              </div>
+              <div style="display:flex;gap:11px;margin-top:14px">
+                <span style="width:30px;height:30px;border-radius:50%;background:linear-gradient(148deg,var(--acc-2),var(--acc));display:grid;place-items:center;font-family:'Space Grotesk';font-weight:700;font-size:13px;color:var(--acc-ink);flex-shrink:0">G</span>
+                <div style="min-width:0">
+                  <div style="display:flex;align-items:center;gap:8px">
+                    <span style="font-size:13.5px;font-weight:600">G-SERVER</span>
+                    <span style="padding:1px 6px;border-radius:4px;background:var(--acc);color:var(--acc-ink);font-family:'JetBrains Mono';font-size:8.5px;font-weight:700">BOT</span>
+                  </div>
+                  <div style="margin-top:5px;padding:11px 13px;border-left:3px solid var(--acc);border-radius:0 8px 8px 0;background:var(--surf-2);font-size:14px;color:var(--fg-2);line-height:1.55">{{ t.arAnswer }}</div>
+                </div>
+              </div>
+            </div>
+            <div style="font-size:12.5px;color:var(--fg-3);margin-top:12px">{{ matchNote }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:900}}">
+const RU = 0, EN = 1;
+
+const MODULES = [
+  {tier:0, on:true,  n:["Автомодерация","Auto-moderation"], d:["Спам, капс, приглашения, ссылки, исключения и лестница наказаний.","Spam, caps, invites, links, exceptions and a punishment ladder."]},
+  {tier:1, on:true,  n:["Тикеты","Tickets"], d:["Приватная поддержка с категориями, панелью и журналом обращений.","Private support with categories, a panel and a request log."]},
+  {tier:1, on:true,  n:["Приветствия и автороли","Welcome & autoroles"], d:["Сообщение при входе, канал приветствий и автовыдача роли.","Join message, welcome channel and automatic role assignment."]},
+  {tier:1, on:true,  n:["Верификация","Verification"], d:["Безопасный шлюз доступа с ролью участника и проверкой прав бота.","A safe access gate with a member role and bot permission checks."]},
+  {tier:0, on:false, n:["Экономика и уровни","Economy & levels"], d:["Баланс, награды, ранги, лидерборд и активность сообщества.","Balance, rewards, ranks, leaderboard and community activity."]},
+  {tier:1, on:true,  n:["Управление ролями","Role management"], d:["Самовыдача ролей, роли по реакциям и сохранение ролей участника.","Self-assignable roles, reaction roles and role persistence."]},
+  {tier:1, on:false, n:["Предложения","Suggestions"], d:["Оформленные идеи сообщества, голосование и решение модератора.","Structured community ideas, voting and a moderator verdict."]},
+  {tier:0, on:true,  n:["Автоответчик","Auto-responder"], d:["Группы ответов, до 25 фраз, точное совпадение, канал и кулдаун.","Answer groups, up to 25 phrases, exact match, channel and cooldown."]},
+  {tier:0, on:false, n:["Starboard","Starboard"], d:["Свой канал, эмодзи, порог реакций и защита от self-star.","Custom channel, emoji, reaction threshold and self-star protection."]},
+  {tier:0, on:true,  n:["Аудит и логи","Audit & logs"], d:["События сервера и модерации в закрытом канале администрации.","Server and moderation events in a private admin channel."]},
+  {tier:0, on:true,  n:["Приватные голосовые","Private voice"], d:["Временные комнаты с каналом создания и панелью владельца.","Temporary rooms with a creation channel and an owner panel."]},
+  {tier:0, on:false, n:["Розыгрыши и формы","Giveaways & forms"], d:["Управляемые конкурсы и структурированные заявки прямо в Discord.","Managed contests and structured applications right inside Discord."]}
+];
+
+const NAV = [
+  {prem:false, l:["Обзор","Overview"], s:["Состояние сервера и последние операции","Server state and recent operations"]},
+  {prem:false, l:["Модули","Modules"], s:["Включение и настройка всех модулей","Enable and configure every module"]},
+  {prem:true,  l:["Шаблоны и Studio","Templates & Studio"], s:["Развернуть готовую или собрать свою структуру","Deploy a ready structure or build your own"]},
+  {prem:true,  l:["Автоответчик","Auto-responder"], s:["Группы фраз, канал и кулдаун","Phrase groups, channel and cooldown"]},
+  {prem:true,  l:["Автомодерация","Auto-moderation"], s:["Фильтры, исключения, лестница наказаний","Filters, exceptions, punishment ladder"]},
+  {prem:true,  l:["Журналы","Logs"], s:["Операции, request ID и причины ошибок","Operations, request ID and error reasons"]},
+  {prem:false, l:["Оплата и ключ","Billing & key"], s:["Активация Premium для выбранного сервера","Activate Premium for the selected server"]}
+];
+
+const SERVERS = [
+  {abbr:"MC", name:"Minecraft SMP", tier:["Trial · 18 дней","Trial · 18 days"], prem:false},
+  {abbr:"CS", name:"CS2 Community", tier:["Premium активен","Premium active"], prem:true},
+  {abbr:"GT", name:"GTA RP City", tier:["Бесплатное ядро","Free core"], prem:false}
+];
+
+const LOGS = [
+  {time:"14:22:07", kind:"ok",   t:["Создан канал #вопросы-ответы","Created channel #q-and-a"], s:["применено","applied"]},
+  {time:"14:22:05", kind:"ok",   t:["Выдана роль @Verified для верификации","Assigned @Verified role for verification"], s:["применено","applied"]},
+  {time:"14:22:03", kind:"ok",   t:["Обновлены права категории ПОДДЕРЖКА","Updated permissions for the SUPPORT category"], s:["применено","applied"]},
+  {time:"14:21:58", kind:"warn", retry:2, t:["Создание канала #аудит","Creating channel #audit"], s:["повтор","retry"]},
+  {time:"14:21:44", kind:"err",  retry:3, t:["Missing Permissions при создании роли @Muted","Missing Permissions while creating the @Muted role"], s:["ошибка","error"]},
+  {time:"14:21:30", kind:"idle", t:["Черновик модулей сохранён","Module draft saved"], s:["черновик","draft"]}
+];
+
+const PERMS = [
+  {ok:true,  n:["Управление каналами","Manage channels"]},
+  {ok:true,  n:["Управление ролями","Manage roles"]},
+  {ok:true,  n:["Просмотр каналов","View channels"]},
+  {ok:false, n:["Роль бота выше выдаваемых","Bot role above assigned roles"]}
+];
+
+const CMDS = [
+  {h:"!setup", tl:"minecraft"}, {h:"/automod", tl:"config"},
+  {h:"/giveaway", tl:"start"}, {h:"/referral", tl:"info"}
+];
+
+const T = {
+  server:["Сервер","Server"],
+  activateKey:["Активировать ключ","Activate a key"],
+  backToSite:["← на сайт","← back to site"],
+  queue:["очередь","queue"],
+  applyIdle:["Всё применено","Everything applied"],
+  applyRun:["Применяется…","Applying…"],
+  applyDo:["Применить изменения","Apply changes"],
+  kpiMods:["Модулей включено","Modules enabled"],
+  kpiChans:["Каналов создано","Channels created"],
+  kpiNoDup:["0 дубликатов","0 duplicates"],
+  kpiConn:["Связь","Connection"],
+  kpiLast:["Последнее применение","Last apply"],
+  confirmed:["подтверждено","confirmed"],
+  modules:["Модули","Modules"],
+  fAll:["Все","All"], fFree:["Бесплатные","Free"],
+  tierFree:["Бесплатно","Free"], tierPrem:["Premium","Premium"],
+  stOff:["выключен","disabled"], stQueued:["в очереди","queued"], stApplied:["применено","applied"],
+  configure:["Настроить","Configure"],
+  logTitle:["Журнал операций","Operation log"],
+  attempt:["попытка","attempt"],
+  perms:["Права бота","Bot permissions"],
+  permsLink:["Что делать при ошибке прав →","What to do about permission errors →"],
+  quickCmds:["Быстрые команды","Quick commands"],
+  copy:["копия","copy"], copied:["готово","copied"],
+  arTitle:["Автоответчик","Auto-responder"],
+  arPhrases:["Ключевые фразы","Key phrases"],
+  arAdd:["+ фраза","+ phrase"],
+  arMatch:["Совпадение","Matching"], arExact:["Точное","Exact"], arPartial:["Частичное","Partial"],
+  arCooldown:["Кулдаун","Cooldown"],
+  arChannel:["Канал","Channel"], arChannelName:["#вопросы-ответы","#q-and-a"],
+  arPreview:["Предпросмотр в Discord","Discord preview"],
+  arMember:["Участник","Member"], arToday:["сегодня","today"],
+  arAnswer:["Premium-ключ действует 30 дней. Выберите сервер в панели и активируйте ключ в разделе оплаты.","A Premium key lasts 30 days. Pick a server in the dashboard and activate the key in the billing section."],
+  savedApplied:["Применено","Applied"], savedQueued:["В очереди","Queued"], savedDraft:["Черновик","Draft"],
+  noteExact:["Точное совпадение: ответ только на полностью совпадающее сообщение.","Exact matching: the answer fires only on a fully matching message."],
+  notePartial:["Частичное совпадение: фраза может быть внутри сообщения.","Partial matching: the phrase may sit anywhere inside the message."]
+};
+
+class Component extends DCLogic {
+  state = {
+    theme:"dark", lang:"ru", menuOpen:false,
+    sec:0, srv:0, filter:"all",
+    mods: MODULES.map(m => m.on),
+    applied:true, applying:false,
+    phrases:[["цена","price"],["тарифы","plans"],["как купить Premium","how to buy Premium"]],
+    saved:2, match:"partial", cooldown:30,
+    hb:1.4, queueLen:2, copied:null,
+    beats: Array.from({length:20}, (_,i) => .3 + .7*Math.abs(Math.sin(i*1.7)))
+  };
+
+  componentDidMount() {
+    let t = "dark", l = "ru";
+    try {
+      t = localStorage.getItem("gs-theme-a") || "dark";
+      l = localStorage.getItem("gs-lang-a") || "ru";
+    } catch(e) {}
+    this.setState({theme:t, lang:l});
+    document.documentElement.dataset.theme = t;
+    document.documentElement.lang = l;
+    this.tick = setInterval(() => this.setState(s => ({
+      hb:+(Math.random()*2.4+.3).toFixed(1),
+      queueLen: Math.max(0, Math.min(6, s.queueLen + (Math.random()>.5?1:-1))),
+      beats: s.beats.slice(1).concat([.25+Math.random()*.75])
+    })), 1700);
+  }
+  componentWillUnmount() { clearInterval(this.tick); clearTimeout(this.t1); clearTimeout(this.t2); }
+
+  setTheme(t) {
+    document.documentElement.dataset.theme = t;
+    try { localStorage.setItem("gs-theme-a", t); } catch(e) {}
+    this.setState({theme:t});
+  }
+  setLang(l) {
+    document.documentElement.lang = l;
+    try { localStorage.setItem("gs-lang-a", l); } catch(e) {}
+    this.setState({lang:l});
+  }
+  apply() {
+    if (this.state.applying) return;
+    this.setState({applying:true, applied:false, saved:1});
+    this.t1 = setTimeout(() => this.setState({applying:false, applied:true, saved:2}), 1500);
+  }
+
+  renderVals() {
+    const s = this.state;
+    const dark = s.theme === "dark";
+    const i = s.lang === "en" ? EN : RU;
+    const tr = {};
+    for (const k in T) tr[k] = T[k][i];
+
+    const lb = "padding:4px 7px;border-radius:5px;font-family:'JetBrains Mono';font-size:10px;font-weight:500;transition:all .16s ease;";
+    const on = lb+"background:var(--acc);color:var(--acc-ink)";
+    const off = lb+"background:transparent;color:var(--fg-3)";
+    const sb = "padding:6px 11px;border-radius:7px;font-size:12px;font-weight:500;transition:all .16s ease;white-space:nowrap;";
+    const sOn = sb+"background:var(--acc);color:var(--acc-ink)";
+    const sOff = sb+"background:transparent;color:var(--fg-3)";
+
+    const nav = NAV.map((n,k) => {
+      const a = s.sec === k;
+      return {
+        label:n.l[i], isPrem:n.prem,
+        bg: a ? "var(--acc-soft)" : "transparent",
+        bar: a ? "var(--acc)" : "var(--surf-3)",
+        color: a ? "var(--acc)" : "var(--fg-2)",
+        pick: () => this.setState({sec:k}),
+        pickClose: () => this.setState({sec:k, menuOpen:false})
+      };
+    });
+
+    let list = MODULES.map((m,k) => ({m, k}));
+    if (s.filter === "free") list = list.filter(x => x.m.tier === 1);
+    if (s.filter === "prem") list = list.filter(x => x.m.tier === 0);
+
+    const modules = list.map(({m, k}) => {
+      const en = s.mods[k], prem = m.tier === 0;
+      return {
+        name:m.n[i], desc:m.d[i], tier: prem ? T.tierPrem[i] : T.tierFree[i],
+        trackBg: en ? "var(--acc)" : "var(--surf-3)",
+        knobBg: en ? "var(--acc-ink)" : "var(--fg-3)",
+        knobLeft: en ? "19px" : "3px",
+        titleColor: en ? "var(--fg)" : "var(--fg-3)",
+        tierBg: prem ? "var(--acc-soft)" : "var(--surf-2)",
+        tierColor: prem ? "var(--acc)" : "var(--fg-3)",
+        status: !en ? T.stOff[i] : s.applying ? T.stQueued[i] : T.stApplied[i],
+        stColor: !en ? "var(--fg-3)" : s.applying ? "var(--acc)" : "var(--ok)",
+        toggle: () => this.setState(st => { const n = st.mods.slice(); n[k] = !n[k]; return {mods:n, applied:false, saved:0}; }),
+        open: () => this.setState({sec:1})
+      };
+    });
+
+    const dotOf = {ok:"var(--ok)", warn:"var(--warn)", err:"var(--err)", idle:"var(--fg-3)"};
+    const logs = LOGS.map(l => ({
+      text:l.t[i], time:l.time, state:l.s[i], dot:dotOf[l.kind],
+      hasRetry: !!l.retry, retry: l.retry || 0
+    }));
+
+    const perms = PERMS.map(p => ({
+      name:p.n[i], mark: p.ok ? "✓" : "!",
+      bg: p.ok ? "var(--ok-soft)" : "var(--warn-soft)",
+      color: p.ok ? "var(--ok)" : "var(--warn)"
+    }));
+
+    const commands = CMDS.map((c,k) => ({
+      head:c.h, tail:c.tl,
+      hint: s.copied===k ? T.copied[i] : T.copy[i],
+      hintColor: s.copied===k ? "var(--ok)" : "var(--fg-3)",
+      copy: () => {
+        try { navigator.clipboard.writeText(c.h+" "+c.tl); } catch(e) {}
+        this.setState({copied:k});
+        this.t2 = setTimeout(() => this.setState({copied:null}), 1400);
+      }
+    }));
+
+    const POOL = [["скидки","discounts"],["доставка","delivery"],["гарантия","warranty"],["как оплатить","how to pay"],["есть ли триал","is there a trial"],["промокод","promo code"]];
+    const srv = SERVERS[s.srv];
+    const first = (s.phrases[0] || ["цена","price"])[i];
+
+    return {
+      t: tr,
+      isDark:dark, isLight:!dark,
+      toggleTheme: () => this.setTheme(dark ? "light" : "dark"),
+      setRu: () => this.setLang("ru"), setEn: () => this.setLang("en"),
+      langRuStyle: s.lang==="ru" ? on : off, langEnStyle: s.lang==="en" ? on : off,
+      menuOpen: s.menuOpen,
+      burgerPath: s.menuOpen ? "M6 6l12 12M18 6L6 18" : "M4 7h16M4 12h16M4 17h16",
+      toggleMenu: () => this.setState(st => ({menuOpen: !st.menuOpen})),
+
+      nav, cur: {label: NAV[s.sec].l[i], sub: NAV[s.sec].s[i]},
+      srv: {name:srv.name, abbr:srv.abbr, tier:srv.tier[i], tierColor: srv.prem ? "var(--acc)" : "var(--fg-3)"},
+      cycleServer: () => this.setState(st => ({srv:(st.srv+1)%SERVERS.length})),
+      trialLeft: i===EN ? "18d" : "18д",
+
+      enabledCount: s.mods.filter(Boolean).length,
+      modules,
+      filterAll: () => this.setState({filter:"all"}),
+      filterFree: () => this.setState({filter:"free"}),
+      filterPrem: () => this.setState({filter:"prem"}),
+      fAllStyle: s.filter==="all" ? sOn : sOff,
+      fFreeStyle: s.filter==="free" ? sOn : sOff,
+      fPremStyle: s.filter==="prem" ? sOn : sOff,
+
+      applyAll: () => this.apply(),
+      applyLabel: s.applying ? T.applyRun[i] : s.applied ? T.applyIdle[i] : T.applyDo[i],
+      applyBg: (s.applied && !s.applying) ? "var(--surf)" : "var(--acc)",
+      applyColor: (s.applied && !s.applying) ? "var(--fg-3)" : "var(--acc-ink)",
+      applyBorder: (s.applied && !s.applying) ? "var(--line)" : "var(--acc)",
+
+      hbAgo: s.hb+"s", queueLen: s.applying ? s.queueLen+3 : s.queueLen,
+      beats: s.beats.map(v => ({h: Math.round(v*100)+"%", color: v>.75 ? "var(--acc)" : "var(--surf-3)"})),
+      reqId:"a41f7c", logs, perms, commands,
+
+      phrases: s.phrases.map((p,k) => ({
+        text:p[i],
+        remove: () => this.setState(st => ({phrases: st.phrases.filter((_,j) => j!==k), saved:0, applied:false}))
+      })),
+      phraseCount: s.phrases.length,
+      addPhrase: () => this.setState(st => ({phrases: st.phrases.concat([POOL[st.phrases.length % POOL.length]]), saved:0, applied:false})),
+      savedLabel: s.saved===2 ? T.savedApplied[i] : s.saved===1 ? T.savedQueued[i] : T.savedDraft[i],
+      savedColor: s.saved===2 ? "var(--ok)" : s.saved===1 ? "var(--acc)" : "var(--fg-3)",
+      setExact: () => this.setState({match:"exact", saved:0, applied:false}),
+      setPartial: () => this.setState({match:"partial", saved:0, applied:false}),
+      exactStyle: s.match==="exact" ? sOn : sOff,
+      partialStyle: s.match==="partial" ? sOn : sOff,
+      cooldown: s.cooldown,
+      incCd: () => this.setState(st => ({cooldown: Math.min(300, st.cooldown+15), saved:0, applied:false})),
+      decCd: () => this.setState(st => ({cooldown: Math.max(0, st.cooldown-15), saved:0, applied:false})),
+      previewQuestion: s.match === "exact" ? first : (i===EN ? "so what is the " + first + " here anyway?" : "а какая тут " + first + " вообще?"),
+      matchNote: s.match === "exact" ? T.noteExact[i] : T.notePartial[i]
+    };
+  }
+}
+</script>
+</body>
+</html>

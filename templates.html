@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  :root{
+    --bg:#08080a; --bg-2:#0c0c0f; --bg-blur:rgba(8,8,10,.72);
+    --surf:#111114; --surf-2:#17171c; --surf-3:#1e1e24;
+    --line:rgba(255,255,255,.09); --line-2:rgba(255,255,255,.17);
+    --fg:#f5f4f2; --fg-2:#a5a4a0; --fg-3:#6d6c68;
+    --acc:#ff9c33; --acc-2:#ffbc70; --acc-ink:#150c02; --acc-soft:rgba(255,156,51,.13); --acc-glow:rgba(255,156,51,.34);
+    --ok:#54d98c; --grid:rgba(255,255,255,.045);
+    --shadow:0 34px 70px -28px rgba(0,0,0,.85);
+    --pad:26px; --sec:88px;
+    --c3:repeat(3,1fr); --detail:264px minmax(0,1fr); --dcols:minmax(0,1fr) 240px;
+    --navshow:flex; --burger:none; --smshow:flex;
+    --listcols:36px minmax(0,2.1fr) 130px 120px 130px 150px;
+  }
+  html[data-theme="light"]{
+    --bg:#f6f4f0; --bg-2:#fffefc; --bg-blur:rgba(246,244,240,.78);
+    --surf:#ffffff; --surf-2:#f4f1ec; --surf-3:#eae6df;
+    --line:rgba(28,22,14,.11); --line-2:rgba(28,22,14,.2);
+    --fg:#18150f; --fg-2:#6a6459; --fg-3:#989286;
+    --acc:#c4620a; --acc-2:#e58412; --acc-ink:#fff8ef; --acc-soft:rgba(196,98,10,.1); --acc-glow:rgba(196,98,10,.22);
+    --ok:#1f9d55; --grid:rgba(28,22,14,.055);
+    --shadow:0 30px 60px -28px rgba(74,60,36,.28);
+  }
+  @media (max-width:1120px){ :root{--c3:repeat(2,1fr); --sec:72px} }
+  @media (max-width:900px){
+    :root{--pad:18px; --sec:60px; --c3:repeat(2,1fr); --detail:minmax(0,1fr); --dcols:minmax(0,1fr);
+      --navshow:none; --burger:grid; --smshow:none}
+  }
+  @media (max-width:600px){ :root{--c3:minmax(0,1fr); --sec:52px} }
+  body{background:var(--bg);color:var(--fg);font-family:'IBM Plex Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased;text-wrap:pretty}
+  a{color:var(--acc);text-decoration:none;transition:color .18s ease}
+  a:hover{color:var(--acc-2)}
+  h1,h2,h3,h4{margin:0;font-family:'Space Grotesk',sans-serif;letter-spacing:-.028em;line-height:1.05}
+  p{margin:0}
+  button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
+  ::selection{background:var(--acc);color:var(--acc-ink)}
+  ::-webkit-scrollbar{width:11px;height:11px}
+  ::-webkit-scrollbar-track{background:var(--bg)}
+  ::-webkit-scrollbar-thumb{background:var(--surf-3);border-radius:9px;border:3px solid var(--bg)}
+  @keyframes gs-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  image-slot{--is-radius:0px}
+</style>
+<script src="./image-slot.js"></script>
+</helmet>
+
+<div id="top" style="background:var(--bg);color:var(--fg);min-height:100vh;overflow-x:clip;font-size:16px;line-height:1.55">
+
+  <header style="position:sticky;top:0;z-index:90;background:var(--bg-blur);backdrop-filter:blur(16px) saturate(140%);border-bottom:1px solid var(--line)">
+    <div style="max-width:1260px;margin:0 auto;padding:13px var(--pad);display:flex;align-items:center;gap:18px">
+      <a href="./index.html" style="display:flex;align-items:center;gap:11px;flex-shrink:0">
+        <span style="width:31px;height:31px;border-radius:9px;background:linear-gradient(148deg,var(--acc-2),var(--acc));display:grid;place-items:center;font-family:'Space Grotesk';font-weight:700;font-size:17px;color:var(--acc-ink)">G</span>
+        <span style="font-family:'Space Grotesk';font-weight:700;font-size:15.5px;color:var(--fg)">G-SERVER</span>
+      </a>
+      <nav style="display:var(--navshow);align-items:center;gap:2px">
+        <a href="#top" style="padding:7px 12px;border-radius:9px;font-size:14px;font-weight:500;color:var(--acc);background:var(--acc-soft)">{{ t.navTemplates }}</a>
+        <a href="./pricing.html" style="padding:7px 12px;border-radius:9px;font-size:14px;font-weight:500;color:var(--fg-2)" style-hover="background:var(--surf-2);color:var(--fg)">{{ t.navPricing }}</a>
+        <a href="./docs.html" style="padding:7px 12px;border-radius:9px;font-size:14px;font-weight:500;color:var(--fg-2)" style-hover="background:var(--surf-2);color:var(--fg)">{{ t.navDocs }}</a>
+        <a href="./dashboard.html" style="padding:7px 12px;border-radius:9px;font-size:14px;font-weight:500;color:var(--fg-2)" style-hover="background:var(--surf-2);color:var(--fg)">{{ t.navDashboard }}</a>
+      </nav>
+      <div style="flex:1"></div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div style="display:flex;align-items:center;gap:1px;padding:3px;border:1px solid var(--line);border-radius:9px;background:var(--surf)">
+          <button onClick="{{ setRu }}" style="{{ langRuStyle }}">RU</button>
+          <button onClick="{{ setEn }}" style="{{ langEnStyle }}">EN</button>
+        </div>
+        <button onClick="{{ toggleTheme }}" style="width:33px;height:33px;border:1px solid var(--line);border-radius:9px;background:var(--surf);display:grid;place-items:center;color:var(--fg-2);flex-shrink:0;transition:all .18s ease" style-hover="color:var(--acc);border-color:var(--line-2)">
+          <sc-if value="{{ isDark }}" hint-placeholder-val="{{ true }}">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"></circle><path d="M12 2v2.4M12 19.6V22M2 12h2.4M19.6 12H22M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M19.1 4.9l-1.7 1.7M6.6 17.4l-1.7 1.7"></path></svg>
+          </sc-if>
+          <sc-if value="{{ isLight }}" hint-placeholder-val="{{ false }}">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20.5 14.8A8.6 8.6 0 1 1 9.2 3.5a6.9 6.9 0 0 0 11.3 11.3Z"></path></svg>
+          </sc-if>
+        </button>
+        <a href="{{ inviteUrl }}" style="display:var(--smshow);padding:9px 17px;border-radius:10px;font-size:14px;font-weight:600;color:var(--acc-ink);background:linear-gradient(150deg,var(--acc-2),var(--acc));white-space:nowrap;transition:transform .16s ease" style-hover="transform:translateY(-1px);color:var(--acc-ink)">{{ t.addBot }}</a>
+        <button onClick="{{ toggleMenu }}" style="display:var(--burger);width:38px;height:38px;border:1px solid var(--line);border-radius:10px;background:var(--surf);place-items:center;color:var(--fg);flex-shrink:0">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="{{ burgerPath }}"></path></svg>
+        </button>
+      </div>
+    </div>
+    <sc-if value="{{ menuOpen }}" hint-placeholder-val="{{ false }}">
+      <div style="border-top:1px solid var(--line);padding:12px var(--pad) 18px;display:flex;flex-direction:column;gap:4px;animation:gs-in .2s ease both">
+        <a href="./pricing.html" style="padding:12px 4px;font-size:16px;font-weight:500;color:var(--fg);border-bottom:1px solid var(--line)">{{ t.navPricing }}</a>
+        <a href="./docs.html" style="padding:12px 4px;font-size:16px;font-weight:500;color:var(--fg);border-bottom:1px solid var(--line)">{{ t.navDocs }}</a>
+        <a href="./dashboard.html" style="padding:12px 4px;font-size:16px;font-weight:500;color:var(--fg);border-bottom:1px solid var(--line)">{{ t.navDashboard }}</a>
+        <a href="{{ inviteUrl }}" style="margin-top:10px;padding:15px;border-radius:12px;text-align:center;font-size:15.5px;font-weight:600;color:var(--acc-ink);background:linear-gradient(150deg,var(--acc-2),var(--acc))" style-hover="color:var(--acc-ink)">{{ t.addBot }}</a>
+      </div>
+    </sc-if>
+  </header>
+
+  <section style="position:relative;overflow:hidden;border-bottom:1px solid var(--line)">
+    <div style="position:absolute;inset:0;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(110% 90% at 50% 0%,#000 25%,transparent 75%);-webkit-mask-image:radial-gradient(110% 90% at 50% 0%,#000 25%,transparent 75%);pointer-events:none"></div>
+    <div style="position:relative;max-width:1260px;margin:0 auto;padding:clamp(38px,5vw,64px) var(--pad) clamp(34px,4vw,52px)">
+      <div style="display:flex;align-items:center;gap:11px;font-family:'JetBrains Mono';font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc)">
+        <span style="width:26px;height:1px;background:var(--acc);flex-shrink:0"></span>{{ t.kicker }}
+      </div>
+      <h1 style="margin:20px 0 0;font-size:clamp(30px,4.4vw,62px);font-weight:700;max-width:20ch">{{ t.h1 }}</h1>
+      <p style="margin:20px 0 0;font-size:clamp(15px,1.4vw,18px);color:var(--fg-2);max-width:62ch">{{ t.lead }}</p>
+      <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:28px;align-items:center">
+        <sc-for list="{{ cats }}" as="c" hint-placeholder-count="5">
+          <button onClick="{{ c.pick }}" style="display:flex;align-items:center;gap:8px;padding:10px 16px;border:1px solid {{ c.border }};border-radius:999px;font-size:14px;font-weight:500;background:{{ c.bg }};color:{{ c.color }};transition:all .17s ease">{{ c.label }}<span style="opacity:.55;font-family:'JetBrains Mono';font-size:12px">{{ c.count }}</span></button>
+        </sc-for>
+        <div style="flex:1"></div>
+        <div style="display:flex;align-items:center;gap:1px;padding:3px;border:1px solid var(--line);border-radius:10px;background:var(--surf)">
+          <button onClick="{{ setGrid }}" style="{{ gridBtnStyle }}">{{ t.viewGrid }}</button>
+          <button onClick="{{ setList }}" style="{{ listBtnStyle }}">{{ t.viewList }}</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <sc-if value="{{ isGrid }}" hint-placeholder-val="{{ true }}">
+    <section style="max-width:1260px;margin:0 auto;padding:38px var(--pad) 0">
+      <div style="display:grid;grid-template-columns:var(--c3);gap:18px">
+        <sc-for list="{{ visible }}" as="tp" hint-placeholder-count="9">
+          <div style="border:1px solid var(--line);border-radius:16px;background:var(--surf);overflow:hidden;animation:gs-in .26s ease both;transition:transform .2s ease,border-color .2s ease" style-hover="transform:translateY(-3px);border-color:var(--line-2)">
+            <div style="position:relative;height:158px;background:var(--surf-2);border-bottom:1px solid var(--line)">
+              <image-slot id="{{ tp.slot }}" src="{{ tp.img }}" shape="rect" fit="cover" placeholder="{{ tp.name }}"></image-slot>
+            </div>
+            <div style="padding:19px 20px 22px">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <span style="padding:2px 8px;border-radius:6px;background:var(--acc-soft);font-family:'JetBrains Mono';font-size:10px;color:var(--acc)">{{ tp.cat }}</span>
+                <span style="font-family:'JetBrains Mono';font-size:10px;color:var(--fg-3)">{{ tp.level }}</span>
+                <div style="flex:1"></div>
+                <span style="font-family:'JetBrains Mono';font-size:10px;color:var(--fg-3);white-space:nowrap">{{ tp.chCount }} {{ t.chShort }} · {{ tp.rlCount }} {{ t.rlShort }}</span>
+              </div>
+              <h3 style="margin:14px 0 0;font-size:19px;font-weight:600">{{ tp.name }}</h3>
+              <p style="margin:9px 0 0;font-size:14px;color:var(--fg-2);line-height:1.55">{{ tp.desc }}</p>
+              <div style="display:flex;flex-wrap:wrap;gap:7px;margin-top:16px">
+                <sc-for list="{{ tp.highlights }}" as="h" hint-placeholder-count="2">
+                  <span style="padding:5px 10px;border:1px solid var(--line);border-radius:999px;font-size:12px;color:var(--fg-2)">{{ h }}</span>
+                </sc-for>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;margin-top:18px">
+                <div style="flex:1;min-width:0;padding:9px 12px;border-radius:9px;background:var(--surf-2);font-family:'JetBrains Mono';font-size:12.5px;color:var(--fg-2);overflow:hidden;text-overflow:ellipsis"><span style="color:var(--acc)">!setup</span> {{ tp.cmd }}</div>
+                <button onClick="{{ tp.copy }}" style="padding:9px 12px;border:1px solid var(--line);border-radius:9px;font-family:'JetBrains Mono';font-size:11px;color:{{ tp.hintColor }};white-space:nowrap;transition:all .16s ease" style-hover="border-color:var(--acc)">{{ tp.hint }}</button>
+              </div>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+  </sc-if>
+
+  <sc-if value="{{ isList }}" hint-placeholder-val="{{ false }}">
+    <section style="max-width:1260px;margin:0 auto;padding:38px var(--pad) 0">
+      <div style="border:1px solid var(--line);border-radius:16px;background:var(--surf);overflow-x:auto">
+        <div style="min-width:820px">
+          <div style="display:grid;grid-template-columns:var(--listcols);gap:14px;padding:13px 22px;border-bottom:1px solid var(--line);background:var(--surf-2);font-family:'JetBrains Mono';font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--fg-3)">
+            <span>#</span><span>{{ t.colTpl }}</span><span>{{ t.colCat }}</span><span>{{ t.colScale }}</span><span>{{ t.colMakeup }}</span><span>{{ t.colCmd }}</span>
+          </div>
+          <sc-for list="{{ visible }}" as="tp" hint-placeholder-count="16">
+            <div style="display:grid;grid-template-columns:var(--listcols);gap:14px;align-items:center;padding:15px 22px;border-bottom:1px solid var(--line);animation:gs-in .22s ease both;transition:background .16s ease" style-hover="background:var(--surf-2)">
+              <span style="font-family:'JetBrains Mono';font-size:11px;color:var(--fg-3)">{{ tp.num }}</span>
+              <span style="min-width:0">
+                <span style="display:block;font-family:'Space Grotesk';font-weight:600;font-size:15.5px">{{ tp.name }}</span>
+                <span style="display:block;font-size:13px;color:var(--fg-3);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ tp.desc }}</span>
+              </span>
+              <span style="font-family:'JetBrains Mono';font-size:11.5px;color:var(--acc)">{{ tp.cat }}</span>
+              <span style="font-family:'JetBrains Mono';font-size:11.5px;color:var(--fg-2)">{{ tp.level }}</span>
+              <span style="font-family:'JetBrains Mono';font-size:11.5px;color:var(--fg-2)">{{ tp.chCount }} {{ t.chShort }} · {{ tp.rlCount }} {{ t.rlShort }}</span>
+              <button onClick="{{ tp.copy }}" style="padding:7px 11px;border:1px solid var(--line);border-radius:8px;font-family:'JetBrains Mono';font-size:11.5px;color:var(--fg-2);text-align:left;transition:all .16s ease" style-hover="border-color:var(--acc);color:var(--acc)"><span style="color:var(--acc)">!setup</span> {{ tp.cmd }}</button>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </section>
+  </sc-if>
+
+  <section style="max-width:1260px;margin:0 auto;padding:var(--sec) var(--pad) 0">
+    <div style="display:flex;align-items:center;gap:11px;font-family:'JetBrains Mono';font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc)">
+      <span style="width:26px;height:1px;background:var(--acc);flex-shrink:0"></span>{{ t.insideKicker }}
+    </div>
+    <h2 style="margin:18px 0 0;font-size:clamp(24px,2.9vw,40px);max-width:24ch">{{ t.insideH2 }}</h2>
+    <p style="margin:16px 0 0;font-size:clamp(15px,1.3vw,17px);color:var(--fg-2);max-width:60ch">{{ t.insideSub }}</p>
+    <div style="display:grid;grid-template-columns:var(--detail);gap:20px;margin-top:32px">
+      <div style="border:1px solid var(--line);border-radius:16px;background:var(--surf);overflow:hidden;max-height:520px;overflow-y:auto">
+        <sc-for list="{{ pickList }}" as="p" hint-placeholder-count="16">
+          <button onClick="{{ p.pick }}" style="width:100%;display:flex;align-items:center;gap:11px;padding:12px 16px;border-bottom:1px solid var(--line);text-align:left;background:{{ p.bg }};transition:background .16s ease" style-hover="background:var(--surf-2)">
+            <span style="width:3px;height:26px;border-radius:2px;background:{{ p.bar }};flex-shrink:0"></span>
+            <span style="min-width:0;flex:1">
+              <span style="display:block;font-family:'Space Grotesk';font-weight:600;font-size:14px;color:{{ p.color }}">{{ p.name }}</span>
+              <span style="display:block;font-family:'JetBrains Mono';font-size:10.5px;color:var(--fg-3);margin-top:2px">{{ p.cmd }}</span>
+            </span>
+          </button>
+        </sc-for>
+      </div>
+      <div style="border:1px solid var(--line-2);border-radius:16px;background:var(--bg-2);box-shadow:var(--shadow);overflow:hidden">
+        <div style="display:flex;align-items:center;gap:11px;padding:15px 20px;border-bottom:1px solid var(--line);background:var(--surf-2);flex-wrap:wrap">
+          <span style="font-family:'Space Grotesk';font-weight:600;font-size:15.5px">{{ sel.name }}</span>
+          <span style="padding:2px 8px;border-radius:6px;background:var(--acc-soft);font-family:'JetBrains Mono';font-size:10px;color:var(--acc)">{{ sel.cat }}</span>
+          <div style="flex:1"></div>
+          <span style="font-family:'JetBrains Mono';font-size:11px;color:var(--fg-3)">{{ sel.chCount }} {{ t.chLong }} · {{ sel.rlCount }} {{ t.rlLong }}</span>
+        </div>
+        <div style="display:grid;grid-template-columns:var(--dcols)">
+          <div style="padding:18px 20px;border-bottom:1px solid var(--line)">
+            <sc-for list="{{ sel.tree }}" as="g" hint-placeholder-count="5">
+              <div style="margin-bottom:16px">
+                <div style="font-family:'JetBrains Mono';font-size:10px;letter-spacing:.11em;color:var(--fg-3)">▾ {{ g.name }}</div>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:9px">
+                  <sc-for list="{{ g.items }}" as="ch" hint-placeholder-count="4">
+                    <span style="padding:5px 10px;border:1px solid var(--line);border-radius:7px;background:var(--surf);font-family:'JetBrains Mono';font-size:12px;color:var(--fg-2);animation:gs-in .2s ease both">{{ ch }}</span>
+                  </sc-for>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+          <div style="padding:18px 20px">
+            <div style="font-family:'JetBrains Mono';font-size:10px;letter-spacing:.11em;text-transform:uppercase;color:var(--fg-3)">{{ t.rolesLabel }}</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:11px">
+              <sc-for list="{{ sel.roles }}" as="r" hint-placeholder-count="5">
+                <span style="padding:4px 9px;border-radius:6px;background:var(--surf-2);font-family:'JetBrains Mono';font-size:11.5px;color:var(--fg-2)">@{{ r }}</span>
+              </sc-for>
+            </div>
+            <div style="font-family:'JetBrains Mono';font-size:10px;letter-spacing:.11em;text-transform:uppercase;color:var(--fg-3);margin-top:22px">{{ t.modsLabel }}</div>
+            <div style="display:flex;flex-direction:column;gap:8px;margin-top:11px">
+              <sc-for list="{{ sel.mods }}" as="m" hint-placeholder-count="4">
+                <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--fg-2)">
+                  <span style="width:5px;height:5px;border-radius:50%;background:var(--acc);flex-shrink:0"></span>{{ m }}
+                </div>
+              </sc-for>
+            </div>
+            <div style="margin-top:22px;padding:11px 13px;border-radius:9px;background:var(--surf-2);font-family:'JetBrains Mono';font-size:12.5px;color:var(--fg-2)"><span style="color:var(--acc)">!setup</span> {{ sel.cmd }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section style="max-width:1260px;margin:0 auto;padding:var(--sec) var(--pad) var(--sec)">
+    <div style="position:relative;border:1px solid var(--line-2);border-radius:22px;background:var(--bg-2);padding:clamp(34px,4.4vw,56px) clamp(20px,3vw,44px);overflow:hidden;text-align:center">
+      <div style="position:absolute;bottom:-150px;left:50%;width:640px;height:320px;margin-left:-320px;background:radial-gradient(50% 50% at 50% 50%,var(--acc-glow),transparent 70%);filter:blur(34px);opacity:.5;pointer-events:none"></div>
+      <div style="position:relative">
+        <h2 style="font-size:clamp(24px,3.2vw,44px);max-width:22ch;margin:0 auto">{{ t.ctaH2 }}</h2>
+        <p style="margin:16px auto 0;font-size:clamp(15px,1.3vw,17px);color:var(--fg-2);max-width:52ch">{{ t.ctaSub }}</p>
+        <div style="display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:28px">
+          <a href="./dashboard.html" style="padding:15px 26px;border-radius:12px;font-size:15.5px;font-weight:600;color:var(--acc-ink);background:linear-gradient(150deg,var(--acc-2),var(--acc));transition:transform .16s ease" style-hover="transform:translateY(-2px);color:var(--acc-ink)">{{ t.ctaStudio }}</a>
+          <a href="./docs.html#templates" style="padding:15px 24px;border:1px solid var(--line-2);border-radius:12px;font-size:15.5px;font-weight:500;color:var(--fg);background:var(--surf)" style-hover="border-color:var(--acc);color:var(--acc)">{{ t.ctaHow }}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer style="border-top:1px solid var(--line);background:var(--bg-2)">
+    <div style="max-width:1260px;margin:0 auto;padding:30px var(--pad);display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+      <span style="font-size:13px;color:var(--fg-3)">{{ t.ftCopy }}</span>
+      <div style="flex:1"></div>
+      <a href="https://gserver.online/tos" style="font-size:13px;color:var(--fg-3)" style-hover="color:var(--acc)">{{ t.ftTos }}</a>
+      <a href="https://gserver.online/privacy" style="font-size:13px;color:var(--fg-3)" style-hover="color:var(--acc)">{{ t.ftPrivacy }}</a>
+      <span style="font-size:13px;color:var(--fg-3)">{{ t.ftNotAff }}</span>
+    </div>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:900}}">
+const RU = 0, EN = 1;
+const INVITE = "https://discord.com/oauth2/authorize?client_id=1517454018547417148&permissions=8&integration_type=0&scope=bot";
+
+const MODN = {
+  tickets:["Тикеты","Tickets"], welcome:["Приветствия и автороли","Welcome & autoroles"],
+  verify:["Верификация","Verification"], roles:["Управление ролями","Role management"],
+  sugg:["Предложения","Suggestions"], automod:["Автомодерация","Auto-moderation"],
+  ar:["Автоответчик","Auto-responder"], star:["Starboard","Starboard"],
+  audit:["Аудит и логи","Audit & logs"], voice:["Приватные голосовые","Private voice"],
+  eco:["Экономика и уровни","Economy & levels"], give:["Розыгрыши и формы","Giveaways & forms"]
+};
+
+const T = {
+  navTemplates:["Шаблоны","Templates"], navPricing:["Цены","Pricing"], navDocs:["Документация","Docs"],
+  navDashboard:["Панель","Dashboard"], addBot:["Добавить бота","Add the bot"],
+  kicker:["Каталог шаблонов","Template catalogue"],
+  h1:["Выберите архитектуру — остальное соберёт бот","Pick an architecture — the bot builds the rest"],
+  lead:["16 продуманных структур: категории, каналы, роли и права. Сравните назначение и масштаб, разверните командой и подключите рекомендованные модули.","16 considered structures: categories, channels, roles and permissions. Compare purpose and scale, deploy with a command and enable the recommended modules."],
+  viewGrid:["Сетка","Grid"], viewList:["Список","List"],
+  chShort:["кан","ch"], rlShort:["рол","rl"], chLong:["каналов","channels"], rlLong:["ролей","roles"],
+  copy:["копировать","copy"], copied:["готово","copied"],
+  colTpl:["Шаблон","Template"], colCat:["Категория","Category"], colScale:["Масштаб","Scale"],
+  colMakeup:["Состав","Make-up"], colCmd:["Команда","Command"],
+  insideKicker:["Что внутри шаблона","Inside a template"],
+  insideH2:["Полная структура ещё до применения","The full structure before you apply"],
+  insideSub:["Выберите шаблон слева — справа появится дерево категорий, каналов и ролей, которое бот создаст на сервере.","Pick a template on the left and the tree of categories, channels and roles the bot will create appears on the right."],
+  rolesLabel:["Роли","Roles"], modsLabel:["Рекомендуемые модули","Recommended modules"],
+  ctaH2:["Нужен свой шаблон?","Need your own template?"],
+  ctaSub:["Соберите структуру в Studio, сохраните её как собственный шаблон и разворачивайте на любом своём сервере.","Build a structure in Studio, save it as your own template and deploy it on any of your servers."],
+  ctaStudio:["Открыть Studio","Open Studio"], ctaHow:["Как это работает","How it works"],
+  cats:[["Все","Игры","Сообщество","RolePlay","Магазин"],["All","Games","Community","RolePlay","Shop"]],
+  levels:[["Средний","Расширенный"],["Medium","Advanced"]],
+  ftCopy:["© 2026 G-SERVER. Все права защищены.","© 2026 G-SERVER. All rights reserved."],
+  ftTos:["Условия","Terms"], ftPrivacy:["Конфиденциальность","Privacy"],
+  ftNotAff:["Не связано с Discord Inc.","Not affiliated with Discord Inc."]
+};
+
+const TPL = [
+  {cmd:"community", cat:1, lvl:0, n:["Универсальное сообщество","Universal community"],
+   d:["Понятный старт для клуба, проекта или дружеского сообщества с информационной зоной, общением и голосовыми комнатами.","A clear start for a club, project or friendly community with an info zone, chat and voice rooms."],
+   hl:[["Информация и правила","Тематические чаты"],["Info and rules","Topic channels"]],
+   tree:[{n:["ИНФОРМАЦИЯ","INFORMATION"], it:["#правила","#новости","#faq"]},{n:["ОБЩЕНИЕ","CHAT"], it:["#общий-чат","#медиа","#оффтоп"]},{n:["ПОДДЕРЖКА","SUPPORT"], it:["#создать-тикет"]},{n:["ГОЛОСОВЫЕ","VOICE"], it:["◍ Создать комнату","◍ Общая 1","◍ Общая 2"]}],
+   roles:["Admin","Moderator","Участник","Verified"], mods:["tickets","welcome","verify","sugg"]},
+  {cmd:"shop", cat:3, lvl:0, n:["Магазин и услуги","Shop & services"],
+   d:["Витрина товаров и услуг с правилами покупки, отзывами и приватной поддержкой через тикеты.","A showcase of goods and services with purchase rules, reviews and private ticket support."],
+   hl:[["Каталог и цены","Отзывы клиентов"],["Catalogue and prices","Customer reviews"]],
+   tree:[{n:["МАГАЗИН","SHOP"], it:["#каталог","#цены","#наличие"]},{n:["ДОВЕРИЕ","TRUST"], it:["#отзывы","#правила-покупки","#гарантии"]},{n:["ПОДДЕРЖКА","SUPPORT"], it:["#создать-тикет","#спорные-ситуации"]},{n:["ГОЛОСОВЫЕ","VOICE"], it:["◍ Переговорная"]}],
+   roles:["Admin","Продавец","Support","Клиент","Verified"], mods:["tickets","ar","audit","verify"]},
+  {cmd:"yt", cat:1, lvl:0, n:["YouTube / Streamer","YouTube / Streamer"],
+   d:["Сервер автора контента с анонсами, обсуждениями, предложениями аудитории и комнатами для совместной игры.","A creator server with announcements, discussion, audience suggestions and rooms to play together."],
+   hl:[["Анонсы контента","Общение с аудиторией"],["Content announcements","Audience chat"]],
+   tree:[{n:["КОНТЕНТ","CONTENT"], it:["#анонсы","#новые-видео","#стримы"]},{n:["СООБЩЕСТВО","COMMUNITY"], it:["#общий-чат","#клипы","#предложения"]},{n:["ПОДПИСЧИКАМ","MEMBERS"], it:["#эксклюзив","#за-кулисами"]},{n:["ГОЛОСОВЫЕ","VOICE"], it:["◍ Смотрим вместе","◍ Играем"]}],
+   roles:["Admin","Moderator","Подписчик","Донатер","Участник"], mods:["welcome","sugg","star","give"]},
+  {cmd:"cs2", cat:0, lvl:1, n:["Counter-Strike 2","Counter-Strike 2"],
+   d:["Соревновательная структура для поиска команды, праков, турниров, торговли и голосовых лобби 5×5.","A competitive structure for team search, practice, tournaments, trading and 5v5 voice lobbies."],
+   hl:[["Лобби 5×5","Праймы и турниры"],["5v5 lobbies","Practice and tournaments"]],
+   tree:[{n:["ИНФОРМАЦИЯ","INFORMATION"], it:["#правила","#анонсы"]},{n:["ИГРА","GAME"], it:["#поиск-команды","#праки","#турниры","#демки"]},{n:["ТОРГОВЛЯ","TRADING"], it:["#скины","#обмен"]},{n:["ГОЛОСОВЫЕ","VOICE"], it:["◍ Team A","◍ Team B","◍ Прак 5×5","◍ Создать комнату"]}],
+   roles:["Admin","Капитан","Игрок","Trader","Verified"], mods:["automod","tickets","voice","roles"]},
+  {cmd:"minecraft", cat:0, lvl:1, n:["Minecraft","Minecraft"],
+   d:["Готовая база для SMP, мини-игр или проекта с новостями сервера, помощью, торговлей и поиском команды.","A ready base for an SMP, mini-games or a project with server news, help, trading and team search."],
+   hl:[["Новости проекта","Торговая площадь"],["Project news","Marketplace"]],
+   tree:[{n:["ИНФОРМАЦИЯ","INFORMATION"], it:["#правила","#новости-проекта","#ip-и-версия"]},{n:["СООБЩЕСТВО","COMMUNITY"], it:["#общий-чат","#скриншоты","#поиск-команды"]},{n:["ТОРГОВЛЯ","TRADING"], it:["#торговая-площадь","#аукцион"]},{n:["ПОДДЕРЖКА","SUPPORT"], it:["#создать-тикет","#баг-репорты"]},{n:["ГОЛОСОВЫЕ","VOICE"], it:["◍ Создать комнату","◍ Общая 1","◍ Общая 2"]}],
+   roles:["Admin","Moderator","Builder","Trader","Verified"], mods:["tickets","verify","voice","audit"]},
+  {cmd:"gta", cat:2, lvl:1, n:["GTA V RolePlay","GTA V RolePlay"],
+   d:["Расширенный RP-каркас для государственных фракций, EMS, полиции, криминала, бизнеса и гражданских.","An advanced RP frame for state factions, EMS, police, crime, business and civilians."],
+   hl:[["Государственные фракции","Криминал и бизнес"],["State factions","Crime and business"]],
+   tree:[{n:["ГОРОД","CITY"], it:["#правила-рп","#новости-города","#заявки"]},{n:["ГОСУДАРСТВО","STATE"], it:["#полиция","#ems","#мэрия"]},{n:["КРИМИНАЛ","CRIME"], it:["#банды","#чёрный-рынок"]},{n:["БИЗНЕС","BUSINESS"], it:["#компании","#вакансии"]},{n:["ГОЛОСОВЫЕ","VOICE"], it:["◍ Диспетчер","◍ Штаб","◍ Создать комнату"]}],
+   roles:["Admin","Куратор","LSPD","EMS","Банда","Гражданский"], mods:["automod","tickets","audit","give"]},
+  {cmd:"valorant", cat:0, lvl:1, n:["Valorant","Valorant"],
+   d:["Ранговые лобби, скримы, состав команды и клипы моментов.","Ranked lobbies, scrims, roster and highlight clips."],
+   hl:[["Ранговые лобби","Скримы"],["Ranked lobbies","Scrims"]],
+   tree:[{n:["ИНФОРМАЦИЯ","INFORMATION"], it:["#правила","#патчи"]},{n:["ИГРА","GAME"], it:["#поиск-пати","#скримы","#клипы"]},{n:["ГОЛОСОВЫЕ","VOICE"], it:["◍ Ranked 1","◍ Ranked 2","◍ Создать комнату"]}],
+   roles:["Admin","Капитан","Игрок","Verified"], mods:["automod","voice","roles","star"]},
+  {cmd:"dota", cat:0, lvl:1, n:["Dota 2","Dota 2"],
+   d:["Поиск пати по ролям, MMR-каналы и разбор реплеев.","Party search by role, MMR channels and replay reviews."],
+   hl:[["Поиск по ролям","Разбор реплеев"],["Search by role","Replay reviews"]],
+   tree:[{n:["ИНФОРМАЦИЯ","INFORMATION"], it:["#правила","#патчи"]},{n:["ИГРА","GAME"], it:["#поиск-пати","#mmr","#реплеи"]},{n:["ГОЛОСОВЫЕ","VOICE"], it:["◍ Пати 1","◍ Пати 2","◍ Создать комнату"]}],
+   roles:["Admin","Керри","Мид","Саппорт","Verified"], mods:["automod","roles","voice","eco"]},
+  {cmd:"rust", cat:0, lvl:1, n:["Rust","Rust"],
+   d:["Кланы, рейды, вайпы, торговля и голосовые по базам.","Clans, raids, wipes, trading and per-base voice rooms."],
+   hl:[["Кланы и рейды","Расписание вайпов"],["Clans and raids","Wipe schedule"]],
+   tree:[{n:["СЕРВЕР","SERVER"], it:["#правила","#вайпы","#новости"]},{n:["КЛАН","CLAN"], it:["#набор","#рейды","#торговля"]},{n:["ГОЛОСОВЫЕ","VOICE"], it:["◍ База","◍ Рейд","◍ Создать комнату"]}],
+   roles:["Admin","Лидер клана","Рейдер","Verified"], mods:["automod","tickets","voice","audit"]},
+  {cmd:"apex", cat:0, lvl:0, n:["Apex Legends","Apex Legends"],
+   d:["Трио-лобби, ранги, клипы и обсуждение сезонов.","Trio lobbies, ranks, clips and season talk."],
+   hl:[["Трио-лобби","Сезоны"],["Trio lobbies","Seasons"]],
+   tree:[{n:["ИНФОРМАЦИЯ","INFORMATION"], it:["#правила","#сезон"]},{n:["ИГРА","GAME"], it:["#поиск-трио","#ранги","#клипы"]},{n:["ГОЛОСОВЫЕ","VOICE"], it:["◍ Трио 1","◍ Трио 2"]}],
+   roles:["Admin","Игрок","Verified"], mods:["welcome","roles","star","voice"]},
+  {cmd:"lol", cat:0, lvl:1, n:["League of Legends","League of Legends"],
+   d:["Лейн-роли, флекс-состав, драфты и турниры.","Lane roles, flex roster, drafts and tournaments."],
+   hl:[["Лейн-роли","Драфты"],["Lane roles","Drafts"]],
+   tree:[{n:["ИНФОРМАЦИЯ","INFORMATION"], it:["#правила","#патчи"]},{n:["ИГРА","GAME"], it:["#поиск-флекса","#драфты","#турниры"]},{n:["ГОЛОСОВЫЕ","VOICE"], it:["◍ Флекс 1","◍ Флекс 2","◍ Создать комнату"]}],
+   roles:["Admin","Top","Mid","Jungle","Support","ADC"], mods:["automod","roles","voice","give"]},
+  {cmd:"pubg", cat:0, lvl:0, n:["PUBG","PUBG"],
+   d:["Сквады, кастомки, статистика и голосовые лобби.","Squads, customs, stats and voice lobbies."],
+   hl:[["Сквады","Кастомки"],["Squads","Customs"]],
+   tree:[{n:["ИНФОРМАЦИЯ","INFORMATION"], it:["#правила","#новости"]},{n:["ИГРА","GAME"], it:["#поиск-сквада","#кастомки","#статистика"]},{n:["ГОЛОСОВЫЕ","VOICE"], it:["◍ Сквад 1","◍ Сквад 2"]}],
+   roles:["Admin","Игрок","Verified"], mods:["welcome","voice","give","roles"]},
+  {cmd:"roblox", cat:0, lvl:0, n:["Roblox","Roblox"],
+   d:["Проекты, разработка, плейтесты и общение игроков.","Projects, development, playtests and player chat."],
+   hl:[["Плейтесты","Разработка"],["Playtests","Development"]],
+   tree:[{n:["ПРОЕКТ","PROJECT"], it:["#анонсы","#обновления"]},{n:["РАЗРАБОТКА","DEVELOPMENT"], it:["#идеи","#плейтест","#баги"]},{n:["ГОЛОСОВЫЕ","VOICE"], it:["◍ Играем","◍ Созвон"]}],
+   roles:["Admin","Разработчик","Тестер","Игрок"], mods:["tickets","sugg","welcome","audit"]},
+  {cmd:"amongus", cat:0, lvl:0, n:["Among Us","Among Us"],
+   d:["Быстрые лобби, коды, правила и голосовые комнаты.","Quick lobbies, codes, rules and voice rooms."],
+   hl:[["Коды лобби","Быстрый старт"],["Lobby codes","Quick start"]],
+   tree:[{n:["ИНФОРМАЦИЯ","INFORMATION"], it:["#правила","#роли"]},{n:["ИГРА","GAME"], it:["#коды-лобби","#набор"]},{n:["ГОЛОСОВЫЕ","VOICE"], it:["◍ Лобби 1","◍ Лобби 2","◍ Обсуждение"]}],
+   roles:["Admin","Хост","Игрок"], mods:["welcome","voice","roles","sugg"]},
+  {cmd:"anime", cat:1, lvl:0, n:["Anime Community","Anime Community"],
+   d:["Тайтлы, рекомендации, фан-арт и совместные просмотры.","Titles, recommendations, fan art and watch-alongs."],
+   hl:[["Рекомендации","Совместные просмотры"],["Recommendations","Watch-alongs"]],
+   tree:[{n:["ИНФОРМАЦИЯ","INFORMATION"], it:["#правила","#новинки-сезона"]},{n:["ОБСУЖДЕНИЕ","DISCUSSION"], it:["#тайтлы","#рекомендации","#фан-арт"]},{n:["ГОЛОСОВЫЕ","VOICE"], it:["◍ Смотрим вместе","◍ Общая"]}],
+   roles:["Admin","Moderator","Участник","Verified"], mods:["star","welcome","sugg","eco"]},
+  {cmd:"polrp", cat:2, lvl:1, n:["Political RP","Political RP"],
+   d:["Фракции, парламент, выборы, суд и пресса.","Factions, parliament, elections, court and press."],
+   hl:[["Парламент и выборы","Суд и пресса"],["Parliament and elections","Court and press"]],
+   tree:[{n:["ГОСУДАРСТВО","STATE"], it:["#конституция","#указы","#выборы"]},{n:["ПАРЛАМЕНТ","PARLIAMENT"], it:["#заседания","#законопроекты","#голосования"]},{n:["ОБЩЕСТВО","SOCIETY"], it:["#пресса","#дебаты","#суд"]},{n:["ГОЛОСОВЫЕ","VOICE"], it:["◍ Зал заседаний","◍ Фракция","◍ Суд"]}],
+   roles:["Admin","Куратор","Депутат","Судья","Пресса","Гражданин"], mods:["automod","audit","sugg","give"]}
+];
+
+class Component extends DCLogic {
+  state = {theme:"dark", lang:"ru", menuOpen:false, cat:0, view:"grid", sel:4, copied:null};
+
+  componentDidMount() {
+    let t = "dark", l = "ru";
+    try {
+      t = localStorage.getItem("gs-theme-a") || "dark";
+      l = localStorage.getItem("gs-lang-a") || "ru";
+    } catch(e) {}
+    this.setState({theme:t, lang:l});
+    document.documentElement.dataset.theme = t;
+    document.documentElement.lang = l;
+  }
+  setTheme(t) {
+    document.documentElement.dataset.theme = t;
+    try { localStorage.setItem("gs-theme-a", t); } catch(e) {}
+    this.setState({theme:t});
+  }
+  setLang(l) {
+    document.documentElement.lang = l;
+    try { localStorage.setItem("gs-lang-a", l); } catch(e) {}
+    this.setState({lang:l});
+  }
+
+  renderVals() {
+    const s = this.state;
+    const dark = s.theme === "dark";
+    const i = s.lang === "en" ? EN : RU;
+    const tr = {};
+    for (const k in T) tr[k] = T[k][i];
+
+    const lb = "padding:5px 9px;border-radius:6px;font-family:'JetBrains Mono';font-size:11px;font-weight:500;transition:all .16s ease;";
+    const on = lb+"background:var(--acc);color:var(--acc-ink)";
+    const off = lb+"background:transparent;color:var(--fg-3)";
+    const vb = "padding:7px 14px;border-radius:7px;font-size:13px;font-weight:500;transition:all .16s ease;white-space:nowrap;";
+    const vOn = vb+"background:var(--acc);color:var(--acc-ink)";
+    const vOff = vb+"background:transparent;color:var(--fg-3)";
+
+    const cats = T.cats[i].map((c,k) => {
+      const a = s.cat === k;
+      return {
+        label:c, count: k===0 ? TPL.length : TPL.filter(x => x.cat === k-1).length,
+        bg: a ? "var(--acc)" : "var(--surf)",
+        color: a ? "var(--acc-ink)" : "var(--fg-2)",
+        border: a ? "var(--acc)" : "var(--line)",
+        pick: () => this.setState({cat:k})
+      };
+    });
+
+    const chOf = (x) => x.tree.reduce((n,g) => n + g.it.length, 0);
+    const visible = (s.cat===0 ? TPL : TPL.filter(x => x.cat === s.cat-1)).map((x,k) => {
+      const idx = TPL.indexOf(x);
+      return {
+        name:x.n[i], desc:x.d[i], cmd:x.cmd, slot:"tpl-page-"+x.cmd,
+        img:"images/templates/"+x.cmd+".webp",
+        num:String(k+1).padStart(2,"0"),
+        cat:T.cats[i][x.cat+1], level:T.levels[i][x.lvl],
+        chCount:chOf(x), rlCount:x.roles.length, highlights:x.hl[i],
+        hint: s.copied===idx ? T.copied[i] : T.copy[i],
+        hintColor: s.copied===idx ? "var(--ok)" : "var(--fg-2)",
+        copy: () => {
+          try { navigator.clipboard.writeText("!setup "+x.cmd); } catch(e) {}
+          this.setState({copied:idx});
+          setTimeout(() => this.setState({copied:null}), 1400);
+        }
+      };
+    });
+
+    const pickList = TPL.map((x,k) => {
+      const a = s.sel === k;
+      return {
+        name:x.n[i], cmd:"!setup "+x.cmd,
+        bg: a ? "var(--surf-2)" : "transparent",
+        bar: a ? "var(--acc)" : "var(--surf-3)",
+        color: a ? "var(--acc)" : "var(--fg)",
+        pick: () => this.setState({sel:k})
+      };
+    });
+
+    const x = TPL[s.sel];
+    return {
+      t: tr, inviteUrl: INVITE,
+      isDark:dark, isLight:!dark,
+      toggleTheme: () => this.setTheme(dark ? "light" : "dark"),
+      setRu: () => this.setLang("ru"), setEn: () => this.setLang("en"),
+      langRuStyle: s.lang==="ru" ? on : off, langEnStyle: s.lang==="en" ? on : off,
+      menuOpen: s.menuOpen,
+      burgerPath: s.menuOpen ? "M6 6l12 12M18 6L6 18" : "M4 7h16M4 12h16M4 17h16",
+      toggleMenu: () => this.setState(st => ({menuOpen: !st.menuOpen})),
+      cats, visible, pickList,
+      isGrid: s.view==="grid", isList: s.view==="list",
+      setGrid: () => this.setState({view:"grid"}), setList: () => this.setState({view:"list"}),
+      gridBtnStyle: s.view==="grid" ? vOn : vOff, listBtnStyle: s.view==="list" ? vOn : vOff,
+      sel: {
+        name:x.n[i], cat:T.cats[i][x.cat+1], cmd:x.cmd,
+        tree:x.tree.map(g => ({name:g.n[i], items:g.it})),
+        roles:x.roles, mods:x.mods.map(m => MODN[m][i]),
+        chCount:chOf(x), rlCount:x.roles.length
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>
